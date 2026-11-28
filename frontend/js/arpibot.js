@@ -39,7 +39,6 @@
     "#arpBotDock{position:fixed!important;bottom:22px!important;right:22px!important;left:auto!important;top:auto!important;z-index:2147483646!important;display:flex!important;flex-direction:row!important;align-items:flex-end!important;gap:12px!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;background:transparent!important;border:none!important;box-shadow:none!important;user-select:none!important;touch-action:none!important;}",
     "#arpChatBubbleTip{position:relative!important;display:block!important;width:236px!important;background:linear-gradient(160deg,#fffdf9 0%,#f5e9d0 100%)!important;color:#142820!important;border:1.5px solid #cfa55b!important;border-radius:20px 20px 4px 20px!important;padding:12px 30px 12px 15px!important;box-shadow:0 14px 32px rgba(4,25,18,.24)!important;font:400 12.5px/1.45 'DM Sans',sans-serif!important;cursor:pointer!important;text-align:left!important;}",
     "#arpChatBubbleTip .arp-tip-eyebrow{display:flex!important;align-items:center!important;gap:6px!important;font:700 9.5px/1.2 'DM Sans',sans-serif!important;letter-spacing:.1em!important;text-transform:uppercase!important;color:#8f6520!important;margin:0 0 5px 0!important;}",
-    "#arpChatBubbleTip .arp-tip-eyebrow img{width:15px!important;height:15px!important;min-width:15px!important;max-width:15px!important;object-fit:contain!important;border-radius:0!important;display:inline-block!important;margin:0!important;}",
     "#arpChatBubbleTip strong{display:block!important;font:700 15.5px/1.25 'Playfair Display',Georgia,serif!important;color:#07261c!important;margin:0 0 3px 0!important;}",
     "#arpTipDismiss{position:absolute!important;top:7px!important;right:7px!important;width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;border-radius:50%!important;border:none!important;background:rgba(7,38,28,.1)!important;color:#07261c!important;font:700 13px/1 sans-serif!important;padding:0!important;margin:0!important;cursor:pointer!important;display:grid!important;place-items:center!important;}",
     "#arpTipDismiss:hover{background:#07261c!important;color:#edd19a!important;}",
@@ -50,7 +49,7 @@
     "#arpUniversalDrawer.is-open{display:flex!important;}",
     ".arp-ab-head{position:relative!important;width:100%!important;background:radial-gradient(circle at 85% 15%,#195440 0%,#07261c 75%)!important;color:#fff8eb!important;padding:14px 16px!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;border-bottom:1.5px solid rgba(226,190,121,.45)!important;cursor:grab!important;user-select:none!important;touch-action:none!important;margin:0!important;}",
     ".arp-ab-stage{display:flex!important;flex-direction:row!important;align-items:center!important;gap:12px!important;flex:1!important;min-width:0!important;margin:0!important;padding:0!important;}",
-    ".arp-ab-ring{width:62px!important;height:62px!important;min-width:62px!important;min-height:62px!important;max-width:62px!important;max-height:62px!important;border-radius:50%!important;border:2px solid #edd19a!important;background:#062118!important;box-shadow:0 0 20px rgba(237,209,154,.32)!important;overflow:hidden!important;flex-shrink:0!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;}",
+    ".arp-ab-ring{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;max-width:64px!important;max-height:64px!important;border-radius:50%!important;border:2px solid #edd19a!important;background:#062118!important;box-shadow:0 0 20px rgba(237,209,154,.32)!important;overflow:hidden!important;flex-shrink:0!important;display:flex!important;align-items:center!important;justify-content:center!important;margin:0!important;padding:0!important;}",
     ".arp-ab-meta{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:4px!important;min-width:0!important;flex:1!important;margin:0!important;padding:0!important;}",
     ".arp-ab-eyebrow{display:block!important;font:700 9.5px/1.2 'DM Sans',sans-serif!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#d8b373!important;margin:0!important;padding:0!important;}",
     ".arp-ab-title{display:block!important;font:700 19px/1.15 'Playfair Display',Georgia,serif!important;color:#fff8eb!important;margin:0!important;padding:0!important;}",
@@ -84,6 +83,24 @@
 ".arp-form input{flex:1!important;min-width:0!important;width:auto!important;border-radius:999px!important;border:1.5px solid rgba(7,38,28,.2)!important;background:#faf5eb!important;padding:9px 14px!important;font:400 13px/1.2 'DM Sans',sans-serif!important;color:#07261c!important;margin:0!important;}",
 ".arp-form button{border-radius:999px!important;padding:9px 16px!important;background:linear-gradient(135deg,#f0d59c 0%,#cfa55b 100%)!important;color:#07261c!important;border:1px solid #b5893f!important;font:700 12px/1.2 'DM Sans',sans-serif!important;cursor:pointer!important;flex-shrink:0!important;margin:0!important;width:auto!important;height:auto!important;}"
 ].join("\n");
+function el(tag, attrs, children) {
+var node = document.createElement(tag);
+if (attrs) {
+Object.keys(attrs).forEach(function (k) {
+if (k === "className") node.className = attrs[k];
+else if (k === "text") node.textContent = attrs[k];
+else node.setAttribute(k, attrs[k]);
+});
+}
+if (children) {
+children.forEach(function (c) {
+if (!c) return;
+if (typeof c === "string") node.appendChild(document.createTextNode(c));
+else node.appendChild(c);
+});
+}
+return node;
+}
 var catalog = null;
 async function getCatalog() {
 if (Array.isArray(catalog)) return catalog;
@@ -97,25 +114,18 @@ return catalog;
 return [];
 }
 }
-function esc(s) {
-return String(s == null ? "" : s)
-.split("&").join("&")
-.split("<").join("<")
-.split(">").join(">")
-.split(String.fromCharCode(34)).join("&" + "quot;");
-}
 function inr(v) {
 return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(v || 0));
 }
-function card(p) {
+function buildProductCard(p) {
 var href = p._id ? "index.html?product=" + encodeURIComponent(p._id) + "#catalog" : "index.html#catalog";
 var stockTxt = typeof p.stock === "number" ? (p.stock > 0 ? "In stock (" + p.stock + ")" : "Out of stock") : "Available";
-return (
-'' +
-'' + esc(p.name) + ' - ' + esc(p.category || "ARPIARES") + ' (' + stockTxt + ')' +
-'' + inr(p.price) + '' +
-''
-);
+var left = el("span", null, [
+el("strong", { text: String(p.name || "Product") }),
+" — " + String(p.category || "ARPIARES") + " (" + stockTxt + ")"
+]);
+var right = el("strong", { text: inr(p.price) });
+return el("a", { className: "arp-product-hit", href: href }, [left, right]);
 }
 function injectStyles() {
 var existing = document.getElementById("arpibot-inline-css");
@@ -135,25 +145,27 @@ var startX = 0;
 var startY = 0;
 var origLeft = 0;
 var origTop = 0;
-function clampPosition(el, left, top) {
-var w = el.offsetWidth > 20 ? el.offsetWidth : (el.id === "arpUniversalDrawer" ? 416 : 320); var maxLeft = Math.max(8, window.innerWidth - w - 16);
-var h = el.offsetHeight > 20 ? el.offsetHeight : (el.id === "arpUniversalDrawer" ? 520 : 80); var maxTop = Math.max(8, window.innerHeight - h - 16);
+function clampPosition(elNode, left, top) {
+var w = elNode.offsetWidth > 20 ? elNode.offsetWidth : (elNode.id === "arpUniversalDrawer" ? 416 : 320);
+var maxLeft = Math.max(8, window.innerWidth - w - 16);
+var h = elNode.offsetHeight > 20 ? elNode.offsetHeight : (elNode.id === "arpUniversalDrawer" ? 520 : 80);
+var maxTop = Math.max(8, window.innerHeight - h - 16);
 return {
 left: Math.min(Math.max(8, left), maxLeft),
 top: Math.min(Math.max(8, top), maxTop)
 };
 }
-function restoreSaved(el, key) {
+function restoreSaved(elNode, key) {
 try {
 var raw = localStorage.getItem(key);
 if (!raw) return;
 var pos = JSON.parse(raw);
 if (typeof pos.left === "number" && typeof pos.top === "number") {
-var c = clampPosition(el, pos.left, pos.top);
-el.style.setProperty("right", "auto", "important");
-el.style.setProperty("bottom", "auto", "important");
-el.style.setProperty("left", c.left + "px", "important");
-el.style.setProperty("top", c.top + "px", "important");
+var c = clampPosition(elNode, pos.left, pos.top);
+elNode.style.setProperty("right", "auto", "important");
+elNode.style.setProperty("bottom", "auto", "important");
+elNode.style.setProperty("left", c.left + "px", "important");
+elNode.style.setProperty("top", c.top + "px", "important");
 }
 } catch (e) {}
 }
@@ -226,102 +238,96 @@ attachDrag(dock, dock, "arpibot_dock_pos_v3", true);
 var head = drawer.querySelector(".arp-ab-head");
 attachDrag(head, drawer, "arpibot_drawer_pos_v3", false);
 }
+function makeBulletList(items) {
+return el("ul", null, items.map(function (it) {
+var parts = [el("strong", { text: it.title + ": " })];
+if (it.text) parts.push(it.text);
+if (it.linkText && it.linkHref) {
+parts.push(el("a", { href: it.linkHref, text: it.linkText }));
+if (it.after) parts.push(it.after);
+}
+return el("li", null, parts);
+}));
+}
 function init() {
 if (document.getElementById("arpBotDock")) return;
-
-if (!document.querySelector("link[href*=arpibot]")) { var lk = document.createElement("link"); lk.rel = "stylesheet"; lk.href = "css/arpibot.css?v=280"; document.head.appendChild(lk); }
-    var dock = document.createElement("div");
-dock.id = "arpBotDock";
-dock.innerHTML =
-'' +
-'×' +
-'' +
-' ARPIARES Assistant' +
-'' +
-'Hi! Need any help?' +
-'Ask about products, prices, delivery, COD, orders & returns.' +
-'' +
-'' +
-'' +
-'';
-var moodBtns = MOODS.map(function (k) {
-var cls = k === "welcome" ? "arp-ab-btn active" : "arp-ab-btn";
-return '' + STATES[k].label + '';
-}).join("");
-var tilesHtml = HELP_TILES.map(function (t) {
-return '' + esc(t.label) + '';
-}).join("");
-var chipBtns = PROMPTS.map(function (p) {
-return '' + esc(p.label) + '';
-}).join("");
-var drawer = document.createElement("div");
-drawer.id = "arpUniversalDrawer";
-drawer.setAttribute("role", "dialog");
-drawer.setAttribute("aria-label", "ArpiBot Store Assistant");
-drawer.innerHTML =
-'' +
-'' +
-'' +
-'' +
-'✦ ARPIARES Store Assistant' +
-'ArpiBot' +
-'Online • Ready to help' +
-'' +
-'' +
-'×' +
-'' +
-'' + moodBtns + '' +
-'' +
-'' +
-'✦ Welcome to ARPIARES' +
-'Hi! I am ArpiBot — how can I help you?' +
-'Ask me anything from finding products or budget deals to delivery, COD payments, returns, or live order tracking:' +
-'' + tilesHtml + '' +
-'' +
-'' +
-'' + chipBtns + '' +
-'' +
-'' +
-'Send' +
-'';
+injectStyles();
+var tipDismiss = el("button", { id: "arpTipDismiss", type: "button", "aria-label": "Dismiss tip", text: "×" });
+var tipEyebrow = el("span", { className: "arp-tip-eyebrow" }, ["✦ ARPIARES Assistant"]);
+var tipTitle = el("strong", { text: "Hi! Need any help?" });
+var tipSub = el("span", { text: "Ask about products, prices, delivery, COD, orders & returns." });
+var tip = el("div", { id: "arpChatBubbleTip" }, [tipDismiss, tipEyebrow, tipTitle, tipSub]);
+var orbImg = el("img", { src: "images/arpibot/welcome.png", alt: "ArpiBot" });
+var orb = el("button", { id: "arpUniversalOrb", type: "button", "aria-label": "Open ArpiBot Assistant" }, [orbImg]);
+var dock = el("div", { id: "arpBotDock" }, [tip, orb]);
+var img = el("img", { id: "arpStageImg", src: "images/arpibot/welcome.png", alt: "ArpiBot Mood" });
+var ring = el("div", { className: "arp-ab-ring" }, [img]);
+var eyebrow = el("span", { className: "arp-ab-eyebrow", text: "✦ ARPIARES Store Assistant" });
+var title = el("span", { className: "arp-ab-title", text: "ArpiBot" });
+var pill = el("span", { id: "arpStagePill", className: "arp-ab-pill", text: "Online • Ready to help" });
+var meta = el("div", { className: "arp-ab-meta" }, [eyebrow, title, pill]);
+var stage = el("div", { className: "arp-ab-stage" }, [ring, meta]);
+var closeBtn = el("button", { id: "arpDrawerClose", className: "arp-ab-close", type: "button", "aria-label": "Close ArpiBot", text: "×" });
+var head = el("div", { className: "arp-ab-head" }, [stage, closeBtn]);
+var bar = el("div", { id: "arpMoodBar", className: "arp-ab-bar" }, MOODS.map(function (k) {
+return el("button", {
+type: "button",
+className: k === "welcome" ? "arp-ab-btn active" : "arp-ab-btn",
+"data-mood": k,
+text: STATES[k].label
+});
+}));
+var tilesGrid = el("div", { className: "arp-help-grid" }, HELP_TILES.map(function (t) {
+return el("button", { type: "button", className: "arp-help-tile", "data-q": t.q, text: t.label });
+}));
+var welcomeCard = el("div", { className: "arp-welcome-card" }, [
+el("span", { className: "arp-wc-kicker", text: "✦ Welcome to ARPIARES" }),
+el("h4", { text: "Hi! I am ArpiBot — how can I help you?" }),
+el("p", { text: "Ask me anything from finding products or budget deals to delivery, COD payments, returns, or live order tracking:" }),
+tilesGrid
+]);
+var feed = el("div", { id: "arpFeed", className: "arp-u-feed" }, [welcomeCard]);
+var chips = el("div", { className: "arp-chips" }, PROMPTS.map(function (p) {
+return el("button", { type: "button", "data-q": p.q, text: p.label });
+}));
+var input = el("input", {
+id: "arpInput",
+type: "text",
+placeholder: "Ask ArpiBot about products, prices, delivery, orders...",
+autocomplete: "off"
+});
+var sendBtn = el("button", { type: "submit", text: "Send" });
+var form = el("form", { id: "arpForm", className: "arp-form" }, [input, sendBtn]);
+var drawer = el("div", {
+id: "arpUniversalDrawer",
+role: "dialog",
+"aria-label": "ArpiBot Store Assistant"
+}, [head, bar, feed, chips, form]);
 document.body.appendChild(dock);
 document.body.appendChild(drawer);
-var orb = document.getElementById("arpUniversalOrb");
-var tip = document.getElementById("arpChatBubbleTip");
-var tipDismiss = document.getElementById("arpTipDismiss");
-var closeBtn = document.getElementById("arpDrawerClose");
-var img = document.getElementById("arpStageImg");
-var pill = document.getElementById("arpStagePill");
-var feed = document.getElementById("arpFeed");
-var form = document.getElementById("arpForm");
-var input = document.getElementById("arpInput");
-var bar = document.getElementById("arpMoodBar");
 function setMood(k) {
 var s = STATES[k] || STATES.welcome;
-if (img) img.src = s.img;
-if (pill) pill.textContent = s.pill;
-if (bar) {
+img.src = s.img;
+orbImg.src = s.img;
+pill.textContent = s.pill;
 bar.querySelectorAll(".arp-ab-btn").forEach(function (b) {
 b.classList.toggle("active", b.dataset.mood === k);
 });
-}
 }
 function toggle(open) {
 var show = typeof open === "boolean" ? open : !drawer.classList.contains("is-open");
 drawer.classList.toggle("is-open", show);
 if (show) {
-if (tip) tip.style.setProperty("display", "none", "important");
+tip.style.setProperty("display", "none", "important");
 setMood("welcome");
-setTimeout(function () { if (input) input.focus(); }, 60);
+setTimeout(function () { input.focus(); }, 60);
 }
 }
 makeMovable(dock, drawer, function () { toggle(); });
-if (tipDismiss) {
 tipDismiss.addEventListener("click", function (e) {
 e.stopPropagation();
-if (tip) tip.style.setProperty("display", "none", "important");
+tip.style.setProperty("display", "none", "important");
 });
-}
 orb.addEventListener("keydown", function (e) {
 if (e.key === "Enter" || e.key === " ") {
 e.preventDefault();
@@ -332,114 +338,133 @@ closeBtn.addEventListener("click", function () {
 setMood("bye");
 setTimeout(function () { drawer.classList.remove("is-open"); }, 350);
 });
-if (bar) {
 bar.querySelectorAll(".arp-ab-btn").forEach(function (b) {
 b.addEventListener("click", function () { setMood(b.dataset.mood); });
 });
-}
-function say(tag, html) {
-var d = document.createElement("div");
-d.className = "arp-speech";
-d.innerHTML = '' + esc(tag) + '' + html;
+function say(tag, bodyNodes) {
+var d = el("div", { className: "arp-speech" }, [
+el("span", { className: "arp-speech-tag", text: tag })
+].concat(bodyNodes));
 feed.appendChild(d);
 feed.scrollTop = feed.scrollHeight;
 }
 async function ask(raw) {
 var q = String(raw || "").trim();
 if (!q) return;
-var u = document.createElement("div");
-u.className = "arp-user";
-u.textContent = q;
-feed.appendChild(u);
+feed.appendChild(el("div", { className: "arp-user", text: q }));
 feed.scrollTop = feed.scrollHeight;
 setMood("thinking");
 var l = q.toLowerCase();
-var html = "";
+var nodes = [];
 var m = "happy";
 var budgetMatch = l.match(/(?:under|below|less than|within|budget)\s*(?:rs.?|inr|₹)?\s*(\d+)/);
 if (l === "hi" || l === "hello" || l === "hey" || l === "namaste" || l.indexOf("hello ") === 0 || l.indexOf("hi ") === 0) {
 m = "welcome";
-html = "Hello! I am ArpiBot. Here is everything I can help you with today:" +
-"" +
-"Find Products & Deals: Search any item, category (like Beauty), or budget (e.g. under 1500)." +
-"Orders & Delivery: Track orders, check free shipping (> ₹999), and COD options." +
-"Returns & Support: 7-day easy returns, 1-year warranty, and direct support contacts." +
-"";
+nodes = [
+el("p", { text: "Hello! I am ArpiBot. Here is everything I can help you with today:" }),
+makeBulletList([
+{ title: "Find Products & Deals", text: "Search any item, category (like Beauty), or budget (e.g. under 1500)." },
+{ title: "Orders & Delivery", text: "Track orders, check free shipping (> ₹999), and COD options." },
+{ title: "Returns & Support", text: "7-day easy returns, 1-year warranty, and direct support contacts." }
+])
+];
 } else if (l.indexOf("bye") !== -1 || l.indexOf("thank") !== -1) {
 m = l.indexOf("thank") !== -1 ? "happy" : "bye";
-html = l.indexOf("thank") !== -1
+nodes = [el("p", {
+text: l.indexOf("thank") !== -1
 ? "You are very welcome! Ask me anytime if you need help picking products or checking orders."
-: "Goodbye! Thank you for shopping at ARPIARES—come back soon.";
+: "Goodbye! Thank you for shopping at ARPIARES — come back soon."
+})];
 } else if (l.indexOf("payment") !== -1 || l.indexOf("cod") !== -1 || l.indexOf("cash on delivery") !== -1 || l.indexOf("upi") !== -1 || l.indexOf("card") !== -1) {
 m = "explaining";
-html = "We offer flexible, secure payment options across India:" +
-"" +
-"Cash on Delivery (COD): Available on eligible orders across India." +
-"Instant Digital Payments: UPI, Credit Cards, Debit Cards, and Net Banking." +
-"";
+nodes = [
+el("p", { text: "We offer flexible, secure payment options across India:" }),
+makeBulletList([
+{ title: "Cash on Delivery (COD)", text: "Available on eligible orders across India." },
+{ title: "Instant Digital Payments", text: "UPI, Credit Cards, Debit Cards, and Net Banking." }
+])
+];
 } else if (l.indexOf("ship") !== -1 || l.indexOf("deliver") !== -1 || l.indexOf("free delivery") !== -1) {
 m = "explaining";
-html = "Here are our Delivery & Shipping details:" +
-"" +
-"Free Delivery: Complimentary shipping on all orders above ₹999." +
-"Fast Dispatch: Packed and shipped within 24–48 hours across India." +
-"More Info: View full shipping coverage on Shipping Info." +
-"";
+nodes = [
+el("p", { text: "Here are our Delivery & Shipping details:" }),
+makeBulletList([
+{ title: "Free Delivery", text: "Complimentary shipping on all orders above ₹999." },
+{ title: "Fast Dispatch", text: "Packed and shipped within 24–48 hours across India." },
+{ title: "More Info", linkText: "Shipping & Care Info", linkHref: "care.html" }
+])
+];
 } else if (l.indexOf("return") !== -1 || l.indexOf("refund") !== -1 || l.indexOf("exchange") !== -1 || l.indexOf("warrant") !== -1) {
 m = "sorry";
-html = "Your order is protected by our ARPIARES Care promise:" +
-"" +
-"7-Day Easy Returns & Refunds: Hassle-free return pickup for unused items in original packaging." +
-"1-Year Product Warranty: Coverage against manufacturing defects." +
-"Full Policy: Read step-by-step instructions on Returns & Warranty." +
-"";
+nodes = [
+el("p", { text: "Your order is protected by our ARPIARES Care promise:" }),
+makeBulletList([
+{ title: "7-Day Easy Returns & Refunds", text: "Hassle-free return pickup for unused items in original packaging." },
+{ title: "1-Year Product Warranty", text: "Coverage against manufacturing defects." },
+{ title: "Full Policy", linkText: "Returns & Warranty Guide", linkHref: "care.html" }
+])
+];
 } else if (l.indexOf("cancel") !== -1) {
 m = "working";
-html = "Need to cancel or update an order?" +
-"" +
-"Check your current status on My Orders." +
-"If it has not shipped yet, call +91 8438358104 right away for instant cancellation." +
-"";
+nodes = [
+el("p", { text: "Need to cancel or update an order?" }),
+makeBulletList([
+{ title: "Check Status", linkText: "My Orders", linkHref: "profile.html" },
+{ title: "Instant Cancellation", text: "If it has not shipped yet, call +91 8438358104 right away." }
+])
+];
 } else if (l.indexOf("track") !== -1 || l.indexOf("order") !== -1) {
 m = "working";
-html = "Track your order in real time across 4 live stages:" +
-"" +
-"Live Stages: Pending → Confirmed → Shipped → Delivered." +
-"Where to Check: Open Account & Orders anytime." +
-"";
+nodes = [
+el("p", { text: "Track your order in real time across 4 live stages:" }),
+makeBulletList([
+{ title: "Live Stages", text: "Pending → Confirmed → Shipped → Delivered." },
+{ title: "Where to Check", linkText: "Account & Orders", linkHref: "profile.html" }
+])
+];
 } else if (l.indexOf("account") !== -1 || l.indexOf("login") !== -1 || l.indexOf("sign") !== -1 || l.indexOf("profile") !== -1 || l.indexOf("password") !== -1) {
 m = "working";
-html = "Manage your ARPIARES account easily:" +
-"" +
-"Orders & Address: View past orders and profile details on Account Page." +
-"Sign In / Register: Use the account icon in the top header on Home." +
-"";
+nodes = [
+el("p", { text: "Manage your ARPIARES account easily:" }),
+makeBulletList([
+{ title: "Orders & Address", linkText: "Account Page", linkHref: "profile.html" },
+{ title: "Sign In / Register", text: "Use the account icon in the top header on Home." }
+])
+];
 } else if (l.indexOf("wishlist") !== -1 || l.indexOf("saved") !== -1 || l.indexOf("bag") !== -1 || l.indexOf("cart") !== -1) {
 m = "winking";
-html = "Keep track of pieces you love:" +
-"" +
-"Saved Items: Open Saved Collection (Wishlist) to view all hearted products." +
-"Quick Checkout: Move any wishlist item straight into your Shopping Bag in one tap." +
-"";
+nodes = [
+el("p", { text: "Keep track of pieces you love:" }),
+makeBulletList([
+{ title: "Saved Items", linkText: "Saved Collection (Wishlist)", linkHref: "wishlist.html" },
+{ title: "Quick Checkout", text: "Move any wishlist item straight into your Shopping Bag in one tap." }
+])
+];
 } else if (l.indexOf("feedback") !== -1 || l.indexOf("review") !== -1 || l.indexOf("rate") !== -1 || l.indexOf("complaint") !== -1) {
 m = "happy";
-html = "We value every customer note! Share a product rating, delivery review, or suggestion on our Customer Feedback page.";
+nodes = [el("p", null, [
+"We value every customer note! Share a product rating or review on our ",
+el("a", { href: "feedback.html", text: "Customer Feedback" }),
+" page."
+])];
 } else if (l.indexOf("contact") !== -1 || l.indexOf("phone") !== -1 || l.indexOf("email") !== -1 || l.indexOf("hour") !== -1 || l.indexOf("support") !== -1 || l.indexOf("help") !== -1) {
 m = "sad";
-html = "Reach our Customer Support Team (Mon–Sat, 10:00 AM – 7:00 PM IST):" +
-"" +
-"Phone: +91 8438358104" +
-"Email: arpitagigabyte@gmail.com" +
-"Online Form: Customer Feedback" +
-"";
+nodes = [
+el("p", { text: "Reach our Customer Support Team (Mon–Sat, 10:00 AM – 7:00 PM IST):" }),
+makeBulletList([
+{ title: "Phone", text: "+91 8438358104" },
+{ title: "Email", text: "arpitagigabyte@gmail.com" },
+{ title: "Online Form", linkText: "Customer Feedback", linkHref: "feedback.html" }
+])
+];
 } else if (l.indexOf("cheap") !== -1 || l.indexOf("affordable") !== -1 || l.indexOf("lowest") !== -1) {
 setMood("helping");
 var allCheap = await getCatalog();
 var sortedCheap = allCheap.slice().sort(function (a, b) { return Number(a.price || 0) - Number(b.price || 0); });
 m = sortedCheap.length ? "excited" : "winking";
-html = sortedCheap.length
-? "Here are our most budget-friendly picks:" + sortedCheap.slice(0, 4).map(card).join("")
-: "Browse all products sorted by price on the Home Catalog.";
+nodes = sortedCheap.length
+? [el("p", { text: "Here are our most budget-friendly picks:" })].concat(sortedCheap.slice(0, 4).map(buildProductCard))
+: [el("p", null, ["Browse all products on ", el("a", { href: "index.html#catalog", text: "Home Catalog" }), "."])];
 } else if (budgetMatch) {
 setMood("helping");
 var maxPrice = Number(budgetMatch);
@@ -447,26 +472,26 @@ var allItems = await getCatalog();
 var affordable = allItems.filter(function (p) { return Number(p.price || 0) <= maxPrice; });
 if (affordable.length) {
 m = "excited";
-html = "Found " + affordable.length + " product(s) under " + inr(maxPrice) + ":" + affordable.slice(0, 4).map(card).join("");
+nodes = [el("p", { text: "Found " + affordable.length + " product(s) under " + inr(maxPrice) + ":" })].concat(affordable.slice(0, 4).map(buildProductCard));
 } else {
 m = "sorry";
-html = "No products are currently listed under " + inr(maxPrice) + ", but you can explore our full catalog on All Products!";
+nodes = [el("p", null, ["No products are currently listed under " + inr(maxPrice) + ", but you can explore our full catalog on ", el("a", { href: "index.html#catalog", text: "All Products" }), "!"])];
 }
 } else if (l.indexOf("categor") !== -1 || l.indexOf("collection") !== -1) {
 setMood("helping");
 var items = await getCatalog();
 var cats = Array.from(new Set(items.map(function (p) { return p.category; }).filter(Boolean)));
 m = cats.length ? "winking" : "explaining";
-html = cats.length
-? "Available store categories: " + cats.map(esc).join(", ") + ".Explore every collection on Browse Categories!"
-: "Explore all store collections on Browse Categories.";
+nodes = cats.length
+? [el("p", null, ["Available store categories: " + cats.join(", ") + ". Explore every collection on ", el("a", { href: "categories.html", text: "Browse Categories" }), "!"])]
+: [el("p", null, ["Explore all store collections on ", el("a", { href: "categories.html", text: "Browse Categories" }), "."])];
 } else if (l.indexOf("top") !== -1 || l.indexOf("best") !== -1 || l.indexOf("recommend") !== -1 || l.indexOf("gift") !== -1 || l.indexOf("popular") !== -1) {
 setMood("helping");
 var items2 = await getCatalog();
 m = items2.length ? "excited" : "winking";
-html = items2.length
-? "Here are our top picks for you:" + items2.slice(0, 4).map(card).join("")
-: "Explore our featured products on the Home Page.";
+nodes = items2.length
+? [el("p", { text: "Here are our top picks for you:" })].concat(items2.slice(0, 4).map(buildProductCard))
+: [el("p", null, ["Explore our featured products on the ", el("a", { href: "index.html#catalog", text: "Home Page" }), "."])];
 } else {
 setMood("helping");
 var items3 = await getCatalog();
@@ -477,14 +502,14 @@ return terms.some(function (t) { return h.indexOf(t) !== -1; });
 });
 if (hits.length) {
 m = "excited";
-html = "I found " + hits.length + " matching product(s):" + hits.slice(0, 4).map(card).join("");
+nodes = [el("p", { text: "I found " + hits.length + " matching product(s):" })].concat(hits.slice(0, 4).map(buildProductCard));
 } else {
 m = "confused";
-html = "I could not find an exact match—try asking about Beauty, under 1500, COD payment, delivery, returns, or track order!";
+nodes = [el("p", { text: "I could not find an exact match — try asking about Beauty, under 1500, COD payment, delivery, returns, or track order!" })];
 }
 }
 setMood(m);
-say("ArpiBot • " + STATES[m].label, html);
+say("ArpiBot • " + STATES[m].label, nodes);
 }
 form.addEventListener("submit", function (e) {
 e.preventDefault();
