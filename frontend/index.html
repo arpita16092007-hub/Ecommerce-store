@@ -313,14 +313,14 @@
 
 <script>
 (function initArpiaresHeroAndFeedback() {
-  // 1. Upgrade Hero Headline & 10-Line Animated Typewriter
+  // 1. Animate all 10 lines directly inside the main Hero Headline (H1)
   const heroH1 = document.querySelector(".hero h1, main h1, section h1");
-  if (heroH1) {
-    heroH1.innerHTML = 'Crafted for those who <span class="hero-gold-italic">never</span> settle for ordinary.';
+  const heroSub = document.querySelector(".hero p, .hero-sub, #hero-witty-quote");
+  if (heroSub) {
+    heroSub.remove();
   }
 
-  const heroSub = document.querySelector(".hero p, .hero-sub, main section:first-of-type p");
-  if (heroSub) {
+  if (heroH1) {
     const lines = [
       "Handpicked pieces with main-character energy—no loud logos required.",
       "Warning: May cause sudden compliments from people who pretend not to notice.",
@@ -334,48 +334,49 @@
       "Where timeless craft meets a little bit of effortless rebellion."
     ];
 
-    heroSub.innerHTML = [
-      '<div class="hero-type-stage" aria-live="polite">',
-      '  <span class="hero-type-badge">✦ NOTE 01/10</span>',
-      '  <span class="hero-type-text" id="heroTypeText"></span><span class="hero-type-cursor">|</span>',
-      '</div>'
-    ].join("");
+    heroH1.textContent = "";
+    heroH1.style.minHeight = "2.5em";
+    heroH1.setAttribute("aria-live", "polite");
 
-    const textEl = document.getElementById("heroTypeText");
-    const badgeEl = heroSub.querySelector(".hero-type-badge");
+    const textSpan = document.createElement("span");
+    textSpan.id = "heroMainTypeText";
+    const cursorSpan = document.createElement("span");
+    cursorSpan.className = "hero-type-cursor";
+    cursorSpan.textContent = "|";
+    cursorSpan.style.color = "#edd19a";
+    cursorSpan.style.marginLeft = "4px";
+
+    heroH1.appendChild(textSpan);
+    heroH1.appendChild(cursorSpan);
+
     let lineIdx = 0;
     let charIdx = 0;
     let deleting = false;
 
-    function tickTypewriter() {
-      if (!textEl) return;
+    function tickMainHeadline() {
       const current = lines[lineIdx];
-      if (badgeEl) {
-        badgeEl.textContent = "✦ NOTE " + String(lineIdx + 1).padStart(2, "0") + "/10";
-      }
-
       if (!deleting) {
         charIdx++;
-        textEl.textContent = current.slice(0, charIdx);
+        textSpan.textContent = current.slice(0, charIdx);
         if (charIdx >= current.length) {
           deleting = true;
-          setTimeout(tickTypewriter, 2200);
+          setTimeout(tickMainHeadline, 2300);
           return;
         }
-        setTimeout(tickTypewriter, 32);
+        setTimeout(tickMainHeadline, 34);
       } else {
         charIdx -= 2;
-        textEl.textContent = current.slice(0, Math.max(0, charIdx));
+        textSpan.textContent = current.slice(0, Math.max(0, charIdx));
         if (charIdx <= 0) {
           deleting = false;
           lineIdx = (lineIdx + 1) % lines.length;
-          setTimeout(tickTypewriter, 260);
+          setTimeout(tickMainHeadline, 280);
           return;
         }
-        setTimeout(tickTypewriter, 16);
+        setTimeout(tickMainHeadline, 16);
       }
     }
-    tickTypewriter();
+    tickMainHeadline();
   }
 
   // 2. Enhance Feedback / Reviews Section Cards with Luxury Editorial Layout
