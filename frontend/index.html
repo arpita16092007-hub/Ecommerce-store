@@ -19,6 +19,28 @@
 
   <!-- Full-Screen Editorial Welcome Splash -->
     <!-- ARPIARES Emerald & Gold Signature Welcome Screen -->
+  <section class="arp-welcome-splash arp-emerald-theme" id="arp-welcome-splash" aria-label="Welcome to ARPIARES">
+    <div class="arp-welcome-orbs" aria-hidden="true">
+      <span class="w-orb w-orb-1"></span>
+      <span class="w-orb w-orb-2"></span>
+      <span class="w-float-icon f1">✦</span>
+      <span class="w-float-icon f2">❖</span>
+      <span class="w-float-icon f3">✧</span>
+      <span class="w-float-icon f4">✦</span>
+    </div>
+    <div class="arp-welcome-content">
+      <div class="arp-crest-orbit-wrap">
+        <div class="arp-crest-ring"></div>
+        <div class="arp-welcome-monogram">A</div>
+      </div>
+      <p class="arp-welcome-brand">ARPIARES</p>
+      <p class="arp-welcome-sub">SHOP · EXPLORE · CONQUER</p>
+      <span class="arp-welcome-kicker">A SIGNATURE OF YOUR OWN</span>
+      <h1>Not a trend.<br><em class="gold-shimmer-text">A whole era.</em></h1>
+      <p class="arp-welcome-cheeky" id="arp-welcome-cheeky">Warning: Entering may cause spontaneous "Add to Bag" decisions.</p>
+      <button type="button" class="arp-welcome-enter-btn" id="enter-arpiares-btn">ENTER THE WORLD OF ARPIARES ↗</button>
+    </div>
+  </section>
   
 
   <div class="announcement">A LITTLE LUXURY, EVERY DAY <span>✦</span> DISCOVER ARPIARES</div>
@@ -314,8 +336,8 @@
 <script>
 (function initArpiaresHeroAndFeedback() {
   // 1. Animate all 10 lines directly inside the main Hero Headline (H1)
-  const heroH1 = document.querySelector(".hero h1, main h1, section h1");
-  const heroSub = document.querySelector(".hero p, .hero-sub, #hero-witty-quote");
+  const heroH1 = document.querySelector("main.store-content .hero h1, .hero h1");
+  const heroSub = document.querySelector("main.store-content .hero p, .hero-sub, #hero-witty-quote");
   if (heroSub) {
     heroSub.remove();
   }
