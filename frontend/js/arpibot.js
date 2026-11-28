@@ -305,6 +305,15 @@ role: "dialog",
 }, [head, bar, feed, chips, form]);
 document.body.appendChild(dock);
 document.body.appendChild(drawer);
+function syncWelcomeVisibility() {
+  var splash = document.getElementById("arp-welcome-splash");
+  var splashActive = splash && !splash.classList.contains("fade-out");
+  dock.style.setProperty("display", splashActive ? "none" : "flex", "important");
+  if (splashActive) { drawer.classList.remove("is-open"); }
+}
+syncWelcomeVisibility();
+new MutationObserver(syncWelcomeVisibility).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+
 function setMood(k) {
 var s = STATES[k] || STATES.welcome;
 img.src = s.img;
