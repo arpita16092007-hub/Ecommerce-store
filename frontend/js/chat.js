@@ -173,8 +173,8 @@
   }
 
   async function callArpiBotAPI(payload) {
-    const token = localStorage.getItem("token") || localStorage.getItem("arpiares_token") || "";
-    const endpoint = typeof window !== "undefined" && window.location.hostname === "localhost"
+    const token = localStorage.getItem("token") || localStorage.getItem("arpibot_jwt") || "";
+    const endpoint = typeof window !== "undefined" && (window.location.port === "5055" || window.location.hostname === "localhost")
       ? "http://localhost:5055/api/chat"
       : ARPIBOT_URL;
 
@@ -195,14 +195,13 @@
   }
 
   async function loadChatHistory() {
-    const local = getLocalHistory();
-    renderMessages(local);
+    renderMessages(getLocalHistory());
   }
 
   async function sendChatMessage(text) {
     const input = document.getElementById("chat-widget-input");
     const sendBtn = document.getElementById("chat-widget-send");
-    const body = document.getElementById("chat-widget-messages");
+const body = document.getElementById("chat-widget-messages");
 const user = typeof getUser === "function" ? getUser() : null;
 if (input) input.value = "";
 if (sendBtn) sendBtn.disabled = true;
@@ -222,12 +221,21 @@ message: text,
 customerName: user?.name || "Guest Shopper",
 customerEmail: user?.email || ""
 });
-const replyText = data.reply || data.answer || data.response || data.message || "I am here to help!";
+const resultObj = data.result || data;
+const replyText = resultObj.reply || data.reply || data.answer || data.message || "I am here to help!";
+const sources = Array.isArray(data.retrievedSources) ? data.retrievedSources : [];
+const productHits = sources
+.filter(s => s.type === "product" && s.score > 0.35)
+.map(s => ({
+name: s.title,
+price: s.metadata?.price_inr,
+category: s.metadata?.category
+}));
 history.push({
 role: "assistant",
 text: replyText,
-intent: data.intent || "ai_concierge",
-products: data.products || data.recommendations || [],
+intent: resultObj.intent || data.intent || "ai_concierge",
+products: productHits.length ? productHits : (data.products || []),
 cached: Boolean(data.cached)
 });
 saveLocalHistory(history);
