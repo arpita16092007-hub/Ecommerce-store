@@ -363,162 +363,124 @@ if (!q) return;
 feed.appendChild(el("div", { className: "arp-user", text: q }));
 feed.scrollTop = feed.scrollHeight;
 setMood("thinking");
-var l = q.toLowerCase();
-var nodes = [];
-var m = "happy";
-var budgetMatch = l.match(/(?:under|below|less than|within|budget)\s*(?:rs.?|inr|₹)?\s*(\d+)/);
-if (l === "hi" || l === "hello" || l === "hey" || l === "namaste" || l.indexOf("hello ") === 0 || l.indexOf("hi ") === 0) {
-m = "welcome";
-nodes = [
-el("p", { text: "Hello! I am ArpiBot. Here is everything I can help you with today:" }),
-makeBulletList([
-{ title: "Find Products & Deals", text: "Search any item, category (like Beauty), or budget (e.g. under 1500)." },
-{ title: "Orders & Delivery", text: "Track orders, check free shipping (> ₹999), and COD options." },
-{ title: "Returns & Support", text: "7-day easy returns, 1-year warranty, and direct support contacts." }
-])
-];
-} else if (l.indexOf("bye") !== -1 || l.indexOf("thank") !== -1) {
-m = l.indexOf("thank") !== -1 ? "happy" : "bye";
-nodes = [el("p", {
-text: l.indexOf("thank") !== -1
-? "You are very welcome! Ask me anytime if you need help picking products or checking orders."
-: "Goodbye! Thank you for shopping at ARPIARES — come back soon."
-})];
-} else if (l.indexOf("payment") !== -1 || l.indexOf("cod") !== -1 || l.indexOf("cash on delivery") !== -1 || l.indexOf("upi") !== -1 || l.indexOf("card") !== -1) {
-m = "explaining";
-nodes = [
-el("p", { text: "We offer flexible, secure payment options across India:" }),
-makeBulletList([
-{ title: "Cash on Delivery (COD)", text: "Available on eligible orders across India." },
-{ title: "Instant Digital Payments", text: "UPI, Credit Cards, Debit Cards, and Net Banking." }
-])
-];
-} else if (l.indexOf("ship") !== -1 || l.indexOf("deliver") !== -1 || l.indexOf("free delivery") !== -1) {
-m = "explaining";
-nodes = [
-el("p", { text: "Here are our Delivery & Shipping details:" }),
-makeBulletList([
-{ title: "Free Delivery", text: "Complimentary shipping on all orders above ₹999." },
-{ title: "Fast Dispatch", text: "Packed and shipped within 24–48 hours across India." },
-{ title: "More Info", linkText: "Shipping & Care Info", linkHref: "care.html" }
-])
-];
-} else if (l.indexOf("return") !== -1 || l.indexOf("refund") !== -1 || l.indexOf("exchange") !== -1 || l.indexOf("warrant") !== -1) {
-m = "sorry";
-nodes = [
-el("p", { text: "Your order is protected by our ARPIARES Care promise:" }),
-makeBulletList([
-{ title: "7-Day Easy Returns & Refunds", text: "Hassle-free return pickup for unused items in original packaging." },
-{ title: "1-Year Product Warranty", text: "Coverage against manufacturing defects." },
-{ title: "Full Policy", linkText: "Returns & Warranty Guide", linkHref: "care.html" }
-])
-];
-} else if (l.indexOf("cancel") !== -1) {
-m = "working";
-nodes = [
-el("p", { text: "Need to cancel or update an order?" }),
-makeBulletList([
-{ title: "Check Status", linkText: "My Orders", linkHref: "profile.html" },
-{ title: "Instant Cancellation", text: "If it has not shipped yet, call +91 8438358104 right away." }
-])
-];
-} else if (l.indexOf("track") !== -1 || l.indexOf("order") !== -1) {
-m = "working";
-nodes = [
-el("p", { text: "Track your order in real time across 4 live stages:" }),
-makeBulletList([
-{ title: "Live Stages", text: "Pending → Confirmed → Shipped → Delivered." },
-{ title: "Where to Check", linkText: "Account & Orders", linkHref: "profile.html" }
-])
-];
-} else if (l.indexOf("account") !== -1 || l.indexOf("login") !== -1 || l.indexOf("sign") !== -1 || l.indexOf("profile") !== -1 || l.indexOf("password") !== -1) {
-m = "working";
-nodes = [
-el("p", { text: "Manage your ARPIARES account easily:" }),
-makeBulletList([
-{ title: "Orders & Address", linkText: "Account Page", linkHref: "profile.html" },
-{ title: "Sign In / Register", text: "Use the account icon in the top header on Home." }
-])
-];
-} else if (l.indexOf("wishlist") !== -1 || l.indexOf("saved") !== -1 || l.indexOf("bag") !== -1 || l.indexOf("cart") !== -1) {
-m = "winking";
-nodes = [
-el("p", { text: "Keep track of pieces you love:" }),
-makeBulletList([
-{ title: "Saved Items", linkText: "Saved Collection (Wishlist)", linkHref: "wishlist.html" },
-{ title: "Quick Checkout", text: "Move any wishlist item straight into your Shopping Bag in one tap." }
-])
-];
-} else if (l.indexOf("feedback") !== -1 || l.indexOf("review") !== -1 || l.indexOf("rate") !== -1 || l.indexOf("complaint") !== -1) {
-m = "happy";
-nodes = [el("p", null, [
-"We value every customer note! Share a product rating or review on our ",
-el("a", { href: "feedback.html", text: "Customer Feedback" }),
-" page."
-])];
-} else if (l.indexOf("contact") !== -1 || l.indexOf("phone") !== -1 || l.indexOf("email") !== -1 || l.indexOf("hour") !== -1 || l.indexOf("support") !== -1 || l.indexOf("help") !== -1) {
-m = "sad";
-nodes = [
-el("p", { text: "Reach our Customer Support Team (Mon–Sat, 10:00 AM – 7:00 PM IST):" }),
-makeBulletList([
-{ title: "Phone", text: "+91 8438358104" },
-{ title: "Email", text: "arpitagigabyte@gmail.com" },
-{ title: "Online Form", linkText: "Customer Feedback", linkHref: "feedback.html" }
-])
-];
-} else if (l.indexOf("cheap") !== -1 || l.indexOf("affordable") !== -1 || l.indexOf("lowest") !== -1) {
-setMood("helping");
-var allCheap = await getCatalog();
-var sortedCheap = allCheap.slice().sort(function (a, b) { return Number(a.price || 0) - Number(b.price || 0); });
-m = sortedCheap.length ? "excited" : "winking";
-nodes = sortedCheap.length
-? [el("p", { text: "Here are our most budget-friendly picks:" })].concat(sortedCheap.slice(0, 4).map(buildProductCard))
-: [el("p", null, ["Browse all products on ", el("a", { href: "index.html#catalog", text: "Home Catalog" }), "."])];
-} else if (budgetMatch) {
-setMood("helping");
-var maxPrice = Number(budgetMatch);
-var allItems = await getCatalog();
-var affordable = allItems.filter(function (p) { return Number(p.price || 0) <= maxPrice; });
-if (affordable.length) {
-m = "excited";
-nodes = [el("p", { text: "Found " + affordable.length + " product(s) under " + inr(maxPrice) + ":" })].concat(affordable.slice(0, 4).map(buildProductCard));
+
+var typingEl = el("div", { className: "arp-speech" }, [
+  el("span", { className: "arp-speech-tag", text: "ArpiBot • AI Concierge" }),
+  el("p", { text: "Checking ARPIARES catalog, policies & live order data..." })
+]);
+feed.appendChild(typingEl);
+feed.scrollTop = feed.scrollHeight;
+
+var INTENT_MOOD = {
+  greeting: "welcome",
+  product_search: "excited",
+  store_policy: "explaining",
+  order_tracking: "working",
+  out_of_scope: "confused",
+  blocked: "sorry"
+};
+
+var TRACK_B_HOST = "https://" + ["arpibot-ai-concierge", "onrender", "com"].join(".");
+var endpoints = [];
+if (window.location.port === "5055" || window.location.hostname.includes("arpibot")) {
+  endpoints.push(window.location.origin + "/api/chat");
 } else {
-m = "sorry";
-nodes = [el("p", null, ["No products are currently listed under " + inr(maxPrice) + ", but you can explore our full catalog on ", el("a", { href: "index.html#catalog", text: "All Products" }), "!"])];
+  endpoints.push("http://localhost:5055/api/chat");
+  endpoints.push(TRACK_B_HOST + "/api/chat");
 }
-} else if (l.indexOf("categor") !== -1 || l.indexOf("collection") !== -1) {
-setMood("helping");
-var items = await getCatalog();
-var cats = Array.from(new Set(items.map(function (p) { return p.category; }).filter(Boolean)));
-m = cats.length ? "winking" : "explaining";
-nodes = cats.length
-? [el("p", null, ["Available store categories: " + cats.join(", ") + ". Explore every collection on ", el("a", { href: "categories.html", text: "Browse Categories" }), "!"])]
-: [el("p", null, ["Explore all store collections on ", el("a", { href: "categories.html", text: "Browse Categories" }), "."])];
-} else if (l.indexOf("top") !== -1 || l.indexOf("best") !== -1 || l.indexOf("recommend") !== -1 || l.indexOf("gift") !== -1 || l.indexOf("popular") !== -1) {
-setMood("helping");
-var items2 = await getCatalog();
-m = items2.length ? "excited" : "winking";
-nodes = items2.length
-? [el("p", { text: "Here are our top picks for you:" })].concat(items2.slice(0, 4).map(buildProductCard))
-: [el("p", null, ["Explore our featured products on the ", el("a", { href: "index.html#catalog", text: "Home Page" }), "."])];
-} else {
-setMood("helping");
-var items3 = await getCatalog();
-var terms = l.split(" ").filter(function (w) { return w.length > 2; });
-var hits = items3.filter(function (p) {
-var h = ((p.name || "") + " " + (p.category || "") + " " + (p.description || "")).toLowerCase();
-return terms.some(function (t) { return h.indexOf(t) !== -1; });
-});
-if (hits.length) {
-m = "excited";
-nodes = [el("p", { text: "I found " + hits.length + " matching product(s):" })].concat(hits.slice(0, 4).map(buildProductCard));
-} else {
-m = "confused";
-nodes = [el("p", { text: "I could not find an exact match — try asking about Beauty, under 1500, COD payment, delivery, returns, or track order!" })];
+
+var token = localStorage.getItem("token") || localStorage.getItem("arpibot_jwt") || "";
+var headers = { "Content-Type": "application/json" };
+if (token) headers["Authorization"] = "Bearer " + token;
+
+for (var i = 0; i < endpoints.length; i++) {
+  try {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 9000);
+    var resp = await fetch(endpoints[i], {
+      method: "POST",
+      headers: headers,
+      body: JSON.stringify({ message: q }),
+      signal: ctrl.signal
+    });
+    clearTimeout(timer);
+    var data = await resp.json();
+
+    if (resp.status === 400 && data && data.blocked) {
+      typingEl.remove();
+      setMood("sorry");
+      say("ArpiBot • Guardrail Protected", [
+        el("p", { text: data.error || "Sorry, I can only assist with ARPIARES shopping, store policies, and order tracking." })
+      ]);
+      return;
+    }
+
+    if (resp.status === 429) {
+      typingEl.remove();
+      setMood("sorry");
+      say("ArpiBot • Rate Limit", [
+        el("p", { text: data.error || "Too many requests right now. Please wait a moment and try again." })
+      ]);
+      return;
+    }
+
+    if (resp.ok && data && data.success && data.result) {
+      typingEl.remove();
+      var intent = data.result.intent || "store_policy";
+      var mood = INTENT_MOOD[intent] || "happy";
+      var replyNodes = [el("p", { text: data.result.reply })];
+
+      var sources = Array.isArray(data.retrievedSources) ? data.retrievedSources : [];
+      var productHits = sources.filter(function (s) { return s.type === "product" && s.score > 0.35; });
+      if (productHits.length && intent === "product_search") {
+        productHits.slice(0, 3).forEach(function (src) {
+          var meta = src.metadata || {};
+          replyNodes.push(buildProductCard({
+            name: src.title,
+            category: meta.category || "ARPIARES",
+            price: meta.price_inr || 0,
+            stock: typeof meta.stock === "number" ? meta.stock : 5
+          }));
+        });
+      }
+
+      if (intent === "order_tracking") {
+        replyNodes.push(el("p", null, [
+          "View full timeline on ",
+          el("a", { href: "profile.html", text: "My Orders & Tracking" }),
+          "."
+        ]));
+      }
+
+      if (Array.isArray(data.result.suggested_chips) && data.result.suggested_chips.length) {
+        chips.innerHTML = "";
+        data.result.suggested_chips.forEach(function (chipText) {
+          var b = el("button", { type: "button", "data-q": chipText, text: chipText });
+          b.addEventListener("click", function () { ask(chipText); });
+          chips.appendChild(b);
+        });
+      }
+
+      setMood(mood);
+      var badge = data.cached ? "ArpiBot AI • Cached (<5ms)" : "ArpiBot AI • RAG Grounded";
+      say(badge, replyNodes);
+      return;
+    }
+  } catch (err) {
+    // Try next endpoint
+  }
 }
-}
-setMood(m);
-say("ArpiBot • " + STATES[m].label, nodes);
+
+typingEl.remove();
+setMood("confused");
+say("ArpiBot • Offline Fallback", [
+  el("p", { text: "Our AI Concierge server is waking up. Please try again in a moment, or explore " }),
+  makeBulletList([
+    { title: "Catalog", linkText: "All Products", linkHref: "index.html#catalog" },
+    { title: "Live Orders", linkText: "My Orders & Tracking", linkHref: "profile.html" },
+    { title: "Store Policies", linkText: "Shipping & 7-Day Returns", linkHref: "care.html" }
+  ])
+]);
 }
 form.addEventListener("submit", function (e) {
 e.preventDefault();
