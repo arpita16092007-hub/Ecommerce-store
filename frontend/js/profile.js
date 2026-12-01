@@ -15,6 +15,22 @@ const money = value =>
   }).format(Number(value || 0));
 
 let savedAddressesCache = [];
+let userOrdersCache = [];
+let userOrderStatusFilter = "";
+
+function renderFilteredUserOrders() {
+  const q = (byId("user-order-search")?.value || "").trim().toLowerCase();
+  const filtered = userOrdersCache.filter(o => {
+    if (userOrderStatusFilter && o.orderStatus !== userOrderStatusFilter) return false;
+    if (!q) return true;
+    const code = String(o._id).slice(-6).toLowerCase();
+    const items = (o.items || []).map(i => i.name).join(" ").toLowerCase();
+    return code.includes(q) || items.includes(q);
+  });
+  byId("user-all-orders").innerHTML = filtered.length
+    ? filtered.map(buildFullOrderCard).join("")
+    : '<p class="muted">No matching orders found.</p>';
+}
 
 function buildFullOrderCard(o) {
   const steps = ["Pending", "Confirmed", "Shipped", "Delivered"];
@@ -78,6 +94,10 @@ function buildFullOrderCard(o) {
     '<p class="order-items">' + itemsText + '</p>' +
     '<p class="order-address"><span>Deliver to:</span> ' + escapeHTML(o.deliveryAddress || "N/A") + '</p>' +
     feedbackLine +
+    '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;margin:6px 0 10px;">' +
+      '<button type="button" class="add-button" style="padding:5px 11px;font-size:11.5px;" data-reorder-id="' + o._id + '">↻ Reorder Items</button>' +
+      '<button type="button" class="add-button" style="padding:5px 11px;font-size:11.5px;background:#fffaf2;color:#06271d;border:1px solid #c89d5c;" onclick="window.print()">🖨 Receipt</button>' +
+    '</div>' +
     trackerHTML +
     ratingHTML +
   '</div>';
@@ -104,6 +124,7 @@ async function loadUserDashboard() {
   try {
     const data = await apiRequest("/api/orders/my-orders");
     const orders = data.orders || [];
+    userOrdersCache = orders;
 
     const activeCount = orders.filter(o => ["Pending", "Confirmed", "Shipped"].includes(o.orderStatus)).length;
     const deliveredCount = orders.filter(o => o.orderStatus === "Delivered").length;
@@ -113,6 +134,24 @@ async function loadUserDashboard() {
     byId("u-stat-active").textContent = activeCount;
     byId("u-stat-delivered").textContent = deliveredCount;
     byId("u-stat-spent").textContent = money(totalSpent);
+
+    const tier = totalSpent >= 15000 ? "Royal Patron" : (totalSpent >= 5000 ? "Gold Connoisseur" : "Emerald Member");
+    const nextGoal = totalSpent >= 15000 ? 15000 : (totalSpent >= 5000 ? 15000 : 5000);
+    const pct = Math.min(100, Math.round((totalSpent / nextGoal) * 100));
+    const heroCard = byId("profile-hero-card");
+    if (heroCard && !byId("loyalty-tier-bar")) {
+      heroCard.insertAdjacentHTML("afterend",
+        '<div id="loyalty-tier-bar" style="margin-top:14px;padding:14px 18px;border-radius:14px;background:linear-gradient(135deg,#06271d,#0c3c2c);color:#fff4df;border:1px solid rgba(229,193,123,0.45);">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<span style="font:700 13px \'DM Sans\',sans-serif;color:#edd19a;">✦ ARPIARES TIER: ' + tier.toUpperCase() + '</span>' +
+            '<small style="color:rgba(255,244,223,0.8);">' + (totalSpent >= 15000 ? "Highest Royal Tier Unlocked!" : money(nextGoal - totalSpent) + " away from next tier") + '</small>' +
+          '</div>' +
+          '<div style="height:8px;border-radius:999px;background:rgba(255,255,255,0.12);overflow:hidden;">' +
+            '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,#c89d5c,#f3d79d);border-radius:999px;"></div>' +
+          '</div>' +
+        '</div>'
+      );
+    }
 
     // 1. Quick jump list (clicking redirects smoothly to that exact order card below)
     byId("quick-orders-list").innerHTML = orders.length
@@ -129,9 +168,7 @@ async function loadUserDashboard() {
       : '<p class="muted small">You have not placed any orders yet.</p>';
 
     // 2. Full detailed orders list
-    byId("user-all-orders").innerHTML = orders.length
-      ? orders.map(buildFullOrderCard).join("")
-      : '<p class="muted">No orders yet. Explore the ARPIARES collection to place your first order!</p>';
+    renderFilteredUserOrders();
 
     // 3. Saved unique addresses
     savedAddressesCache = [];
@@ -174,16 +211,55 @@ async function loadUserDashboard() {
 document.addEventListener("click", async e => {
   const jumpBtn = e.target.closest("[data-jump-order]");
   if (jumpBtn) {
-    const targetCard = byId("order-card-" + jumpBtn.dataset.jumpOrder);
-    if (targetCard) {
-      targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
-      targetCard.style.outline = "2px solid #c89d5c";
-      targetCard.style.background = "#fff8eb";
-      setTimeout(() => {
-        targetCard.style.outline = "";
-        targetCard.style.background = "";
-      }, 2200);
+    document.querySelector('.admin-nav[data-tab="orders"]')?.click();
+    setTimeout(() => {
+      const targetCard = byId("order-card-" + jumpBtn.dataset.jumpOrder);
+      if (targetCard) {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetCard.style.outline = "2px solid #c89d5c";
+        targetCard.style.background = "#fff8eb";
+        setTimeout(() => {
+          targetCard.style.outline = "";
+          targetCard.style.background = "";
+        }, 2200);
+      }
+    }, 60);
+  }
+
+  const reorderBtn = e.target.closest("[data-reorder-id]");
+  if (reorderBtn) {
+    const order = userOrdersCache.find(o => String(o._id) === String(reorderBtn.dataset.reorderId));
+    if (order && Array.isArray(order.items)) {
+      reorderBtn.disabled = true;
+      reorderBtn.textContent = "Adding to Bag…";
+      try {
+        for (const item of order.items) {
+          if (item.productId) {
+            await apiRequest("/api/cart/add", {
+              method: "POST",
+              body: JSON.stringify({ productId: item.productId, quantity: Number(item.quantity || 1) })
+            });
+          }
+        }
+        byId("profile-notice").textContent = "Items added to your shopping bag! Redirecting…";
+        setTimeout(() => { window.location.href = "index.html#catalog"; }, 900);
+      } catch (err) {
+        byId("profile-notice").textContent = err.message;
+        reorderBtn.disabled = false;
+        reorderBtn.textContent = "↻ Reorder Items";
+      }
     }
+  }
+
+  const filterBtn = e.target.closest("[data-u-status]");
+  if (filterBtn) {
+    userOrderStatusFilter = filterBtn.dataset.uStatus || "";
+    document.querySelectorAll("[data-u-status]").forEach(b => {
+      const active = (b.dataset.uStatus || "") === userOrderStatusFilter;
+      b.style.background = active ? "#06271d" : "";
+      b.style.color = active ? "#edd19a" : "";
+    });
+    renderFilteredUserOrders();
   }
 
   const useAddr = e.target.closest("[data-order-with-addr]");
@@ -219,13 +295,15 @@ method: "PUT",
 body: JSON.stringify({ rating, reviewComment })
 });
 byId("profile-notice").textContent = data.message;
-await loadUserDashboard();
+await byId("user-order-search")?.addEventListener("input", renderFilteredUserOrders);
+loadUserDashboard();
 } catch (err) {
 byId("profile-notice").textContent = err.message;
 }
 }
 if (e.target.closest("#refresh-user-orders")) {
-await loadUserDashboard();
+await byId("user-order-search")?.addEventListener("input", renderFilteredUserOrders);
+loadUserDashboard();
 byId("profile-notice").textContent = "Orders refreshed.";
 }
 if (e.target.closest("#profile-page-logout")) {
@@ -234,6 +312,7 @@ localStorage.removeItem("arpiares_user");
 window.location.href = "index.html";
 }
 });
+byId("user-order-search")?.addEventListener("input", renderFilteredUserOrders);
 loadUserDashboard();
 
 

@@ -5,3 +5,7 @@ node_modules/
 !**/.env.example
 .DS_Store
 **/.DS_Store
+
+backend/server.log
+backend/server.err.log
+ares-short-film/renders/*_frames/

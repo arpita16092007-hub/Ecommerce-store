@@ -1,0 +1,1141 @@
+/* =========================================================================
+   ARPIARES — 3D Visual Luxury E-Commerce Stylesheet
+   ========================================================================= */
+
+/* 0. Living 3D 360° Rotating Crest Logo (Header, Footer, Modals, Splash) */
+@keyframes arpLogo3DSpin {
+  0%   { transform: perspective(500px) rotateY(0deg) rotateX(6deg); }
+  50%  { transform: perspective(500px) rotateY(180deg) rotateX(-6deg); }
+  100% { transform: perspective(500px) rotateY(360deg) rotateX(6deg); }
+}
+
+.brand-mark,
+.modal-brand {
+  transform-style: preserve-3d;
+  border: 1.5px solid rgba(237, 209, 154, 0.85) !important;
+  box-shadow:
+    0 6px 18px rgba(4, 24, 17, 0.45),
+    0 0 14px rgba(229, 193, 123, 0.38),
+    inset 0 0 8px rgba(229, 193, 123, 0.45) !important;
+  animation: arpLogo3DSpin 9s linear infinite;
+  will-change: transform;
+}
+
+.brand:hover .brand-mark,
+.modal-brand:hover {
+  animation-duration: 2.2s;
+  box-shadow:
+    0 10px 26px rgba(4, 24, 17, 0.6),
+    0 0 22px rgba(229, 193, 123, 0.7) !important;
+}
+
+.arp-crest-orbit-wrap {
+  position: relative;
+  width: 170px !important;
+  height: 170px !important;
+  display: grid !important;
+  place-items: center !important;
+  margin: 0 auto 14px !important;
+}
+
+.arp-crest-orbit-wrap .arp-welcome-monogram {
+  animation: arpLogo3DSpin 8s linear infinite;
+  border: 2px solid rgba(237, 209, 154, 0.9) !important;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.55),
+    0 0 28px rgba(229, 193, 123, 0.45) !important;
+}
+
+#arp-welcome-3d-canvas {
+  position: relative;
+  z-index: 3;
+  width: 170px;
+  height: 170px;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#arp-welcome-3d-canvas:active {
+  cursor: grabbing;
+}
+
+/* 1. Ambient 3D WebGL Backdrop */
+#arp-3d-backdrop {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+.announcement,
+.site-header,
+.layout,
+.arp-clean-footer,
+.care-lookbook-banner,
+.care-editorial-main {
+  position: relative;
+  z-index: 2;
+}
+
+/* Header 3D Showroom Launch Pill */
+.arp-header-3d-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 123, 0.55);
+  background: linear-gradient(135deg, #06271d 0%, #0b3c2d 100%);
+  color: #edd19a;
+  font: 600 12.5px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(6, 39, 29, 0.28), inset 0 0 12px rgba(229, 193, 123, 0.16);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.arp-header-3d-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  border-color: #f3d79d;
+  box-shadow: 0 10px 26px rgba(6, 39, 29, 0.4), 0 0 18px rgba(229, 193, 123, 0.35);
+}
+
+/* 2. Hero 3D Pedestal Stage */
+.hero-showcase {
+  position: relative;
+}
+
+.arp-hero-3d-stage {
+  width: 100%;
+  height: 310px;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 45%, rgba(16, 78, 57, 0.55) 0%, rgba(4, 24, 18, 0.92) 78%);
+  border: 1px solid rgba(229, 193, 123, 0.35);
+  box-shadow: 0 24px 55px rgba(2, 18, 12, 0.45), inset 0 0 32px rgba(229, 193, 123, 0.12);
+  overflow: hidden;
+  cursor: grab;
+  margin-bottom: 12px;
+  touch-action: none;
+}
+
+.arp-hero-3d-stage:active {
+  cursor: grabbing;
+}
+
+#arp-hero-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Compact the 2D hero-spotlight-card into a sleek glassmorphic info dock under the 3D stage */
+#hero-spotlight-card .spotlight-img-wrap {
+  display: none !important;
+}
+
+#hero-spotlight-card {
+  min-height: auto !important;
+  padding: 14px 18px !important;
+  background: rgba(6, 39, 29, 0.9) !important;
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(229, 193, 123, 0.42) !important;
+  color: #fff4df !important;
+}
+
+#hero-spotlight-card .spotlight-tag {
+  color: #edd19a !important;
+  background: rgba(229, 193, 123, 0.14) !important;
+  border: 1px solid rgba(229, 193, 123, 0.35) !important;
+}
+
+#hero-spotlight-card .spotlight-meta strong {
+  color: #fff4df !important;
+  font-size: 15.5px !important;
+  line-height: 1.35 !important;
+  display: block !important;
+}
+
+#hero-spotlight-card .spotlight-meta span {
+  color: #edd19a !important;
+  font-weight: 700 !important;
+  font-size: 16px !important;
+  margin-top: 4px;
+  display: inline-block;
+}
+
+#hero-spotlight-card .spotlight-add-btn {
+  background: linear-gradient(135deg, #d4af6a 0%, #f1d497 100%) !important;
+  color: #06271d !important;
+  border: none !important;
+  font-weight: 700 !important;
+}
+
+/* Hero Left-Side Living Atelier Cards & Quick Moods */
+.lively-hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.arp-hero-atelier-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.arp-atelier-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 14px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.045);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(229, 193, 123, 0.24);
+  color: #fff4df;
+  text-align: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+}
+
+.arp-atelier-card.interactive {
+  cursor: pointer;
+  border-color: rgba(229, 193, 123, 0.48);
+  background: linear-gradient(145deg, rgba(229, 193, 123, 0.14), rgba(6, 39, 29, 0.65));
+}
+
+.arp-atelier-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(237, 209, 154, 0.72);
+  box-shadow: 0 14px 30px rgba(2, 16, 11, 0.42), 0 0 18px rgba(229, 193, 123, 0.18);
+}
+
+.arp-at-ico {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(229, 193, 123, 0.16);
+  border: 1px solid rgba(229, 193, 123, 0.42);
+  color: #edd19a;
+  display: grid;
+  place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.arp-atelier-card strong {
+  display: block;
+  font: 700 12.5px/1.25 "DM Sans", sans-serif;
+  color: #fff4df;
+  margin-bottom: 3px;
+}
+
+.arp-atelier-card small {
+  display: block;
+  font: 400 11px/1.35 "DM Sans", sans-serif;
+  color: rgba(255, 244, 223, 0.72);
+}
+
+.arp-hero-quick-moods {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.arp-hero-quick-moods span {
+  font: 700 10.5px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.12em;
+  color: #d4af6a;
+  margin-right: 4px;
+}
+
+.arp-hero-quick-moods a {
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 123, 0.3);
+  background: rgba(4, 24, 18, 0.55);
+  color: #fff4df;
+  font: 600 11.5px/1 "DM Sans", sans-serif;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+
+.arp-hero-quick-moods a:hover {
+  background: #e5c17b;
+  color: #06271d;
+  border-color: #e5c17b;
+  transform: translateY(-2px);
+}
+
+@media (max-width: 960px) {
+  .arp-hero-atelier-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.arp-hero-3d-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.arp-3d-hint {
+  font: 600 11px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.1em;
+  color: #d4af6a;
+  text-transform: uppercase;
+}
+
+.arp-showroom-launch-btn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 123, 0.65);
+  background: linear-gradient(135deg, #d4af6a 0%, #f1d497 50%, #c69c53 100%);
+  color: #06271d;
+  font: 700 12px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(212, 175, 106, 0.35);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.arp-showroom-launch-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(212, 175, 106, 0.55);
+}
+
+/* 3. Spatial 3D Product Cards */
+#product-grid {
+  perspective: 1400px;
+}
+
+.arp-spatial-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transform: perspective(950px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease;
+  will-change: transform;
+  overflow: visible !important;
+}
+
+.arp-spatial-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle at var(--glare-x, 50%) var(--glare-y, 50%),
+    rgba(255, 240, 200, 0.28) 0%,
+    rgba(229, 193, 123, 0.08) 38%,
+    transparent 70%
+  );
+  transition: opacity 0.25s ease;
+  z-index: 4;
+}
+
+.arp-spatial-card:hover::after {
+  opacity: 1;
+}
+
+.arp-spatial-card:hover {
+  box-shadow: 0 26px 52px rgba(6, 39, 29, 0.24), 0 0 0 1px rgba(229, 193, 123, 0.45);
+}
+
+.arp-spatial-card .product-image {
+  transform: translateZ(20px);
+  transform-style: preserve-3d;
+}
+
+.arp-spatial-card .image-badge {
+  transform: translateZ(34px);
+}
+
+.arp-spatial-card .product-info {
+  transform: translateZ(14px);
+}
+
+.arp-card-3d-btn {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 6;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 123, 0.65);
+  background: rgba(6, 39, 29, 0.85);
+  backdrop-filter: blur(8px);
+  color: #f3d79d;
+  font: 700 11px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transform: translateZ(38px);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.arp-card-3d-btn:hover {
+  background: #e5c17b;
+  color: #06271d;
+  transform: translateZ(44px) scale(1.06);
+}
+
+/* 4. Full-Screen 3D Virtual Boutique Showroom */
+.arp-showroom-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: #03160f;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arp-showroom-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#arp-showroom-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#arp-showroom-canvas:active {
+  cursor: grabbing;
+}
+
+.arp-showroom-top-hud {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 9995;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: rgba(5, 29, 21, 0.72);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(229, 193, 123, 0.28);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
+}
+
+.arp-showroom-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #fff4df;
+}
+
+.arp-showroom-brand strong {
+  display: block;
+  font: 700 15px/1.1 "Playfair Display", serif;
+  letter-spacing: 0.08em;
+  color: #edd19a;
+}
+
+.arp-showroom-brand small {
+  display: block;
+  font: 500 11px/1.2 "DM Sans", sans-serif;
+  color: rgba(255, 244, 223, 0.72);
+  margin-top: 2px;
+}
+
+.arp-showroom-cats {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.arp-sr-cat-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 123, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: #fff4df;
+  font: 500 12px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.arp-sr-cat-pill.active,
+.arp-sr-cat-pill:hover {
+  background: #e5c17b;
+  color: #06271d;
+  border-color: #e5c17b;
+  font-weight: 700;
+}
+
+.arp-showroom-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+#arp-showroom-mood {
+  padding: 7px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 193, 123, 0.35);
+  background: rgba(6, 39, 29, 0.9);
+  color: #edd19a;
+  font: 600 12px/1 "DM Sans", sans-serif;
+}
+
+.arp-showroom-close {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid rgba(229, 193, 123, 0.45);
+  background: rgba(229, 193, 123, 0.14);
+  color: #fff4df;
+  font: 600 12.5px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.arp-showroom-close:hover {
+  background: #e5c17b;
+  color: #06271d;
+}
+
+.arp-showroom-bottom-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9995;
+  width: min(780px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.arp-sr-nav {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 193, 123, 0.45);
+  background: rgba(5, 29, 21, 0.78);
+  backdrop-filter: blur(12px);
+  color: #edd19a;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.arp-sr-nav:hover {
+  background: #e5c17b;
+  color: #06271d;
+  transform: scale(1.08);
+}
+
+.arp-sr-card {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 16px 22px;
+  border-radius: 20px;
+  background: rgba(5, 29, 21, 0.78);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(229, 193, 123, 0.35);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+  color: #fff4df;
+}
+
+.arp-sr-meta {
+  flex: 1;
+  min-width: 220px;
+}
+
+.arp-sr-cat {
+  font: 700 10.5px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.14em;
+  color: #d4af6a;
+}
+
+.arp-sr-meta h3 {
+  margin: 4px 0;
+  font: 700 20px/1.2 "Playfair Display", serif;
+  color: #fff4df;
+}
+
+.arp-sr-meta p {
+  margin: 0;
+  font: 400 12.5px/1.4 "DM Sans", sans-serif;
+  color: rgba(255, 244, 223, 0.78);
+}
+
+.arp-sr-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.arp-sr-price {
+  font: 700 20px/1 "DM Sans", sans-serif;
+  color: #edd19a;
+  margin-right: 4px;
+}
+
+.arp-sr-btn {
+  padding: 10px 16px;
+  border-radius: 999px;
+  font: 700 12.5px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.arp-sr-btn.gold {
+  border: none;
+  background: linear-gradient(135deg, #d4af6a 0%, #f1d497 100%);
+  color: #06271d;
+}
+
+.arp-sr-btn.ghost {
+  border: 1px solid rgba(229, 193, 123, 0.45);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff4df;
+}
+
+.arp-sr-btn.saved {
+  background: #e5c17b;
+  color: #06271d;
+}
+
+.arp-sr-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+
+/* 5. Product Modal 3D Turntable Inspector */
+.arp-modal-3d-tabs {
+  display: inline-flex;
+  gap: 6px;
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(6, 39, 29, 0.08);
+  margin-bottom: 12px;
+}
+
+.arp-m3d-tab {
+  padding: 7px 14px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: #06271d;
+  font: 600 12px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.arp-m3d-tab.active {
+  background: #06271d;
+  color: #edd19a;
+  box-shadow: 0 4px 12px rgba(6, 39, 29, 0.2);
+}
+
+.arp-modal-3d-stage {
+  position: relative;
+  width: 100%;
+  height: 340px;
+  border-radius: 16px;
+  background: radial-gradient(circle at 50% 45%, #0d4431 0%, #041912 85%);
+  border: 1px solid rgba(229, 193, 123, 0.4);
+  overflow: hidden;
+  cursor: grab;
+}
+
+.arp-modal-3d-stage:active {
+  cursor: grabbing;
+}
+
+#arp-modal-3d-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.arp-modal-3d-bar {
+  position: absolute;
+  bottom: 10px;
+  left: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.arp-modal-3d-bar span {
+  font: 600 11px/1 "DM Sans", sans-serif;
+  color: rgba(255, 244, 223, 0.78);
+  background: rgba(4, 25, 18, 0.7);
+  padding: 5px 10px;
+  border-radius: 999px;
+}
+
+.arp-modal-3d-bar button {
+  pointer-events: auto;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 123, 0.5);
+  background: rgba(4, 25, 18, 0.8);
+  color: #edd19a;
+  font: 600 11px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+}
+
+.arp-modal-3d-bar button.active {
+  background: #e5c17b;
+  color: #06271d;
+}
+
+/* =========================================================================
+   6. HOUSE OF ARPIARES — ARES CREST & GOD OF WAR ETHOS SECTION
+   ========================================================================= */
+.arp-ares-section {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(290px, 380px) 1fr;
+  align-items: center;
+  gap: 48px;
+  min-height: 440px;
+  margin: 34px 0 42px;
+  padding: 58px 48px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 18% 40%, rgba(185, 58, 28, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 82% 20%, rgba(229, 193, 123, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 24% 35%, #124835 0%, #06271d 52%, #03120c 100%);
+  border: 2px solid rgba(229, 193, 123, 0.55);
+  box-shadow: 0 32px 76px rgba(3, 21, 14, 0.48), inset 0 0 60px rgba(229, 193, 123, 0.1);
+  color: #fff4df;
+  overflow: hidden;
+}
+
+.arp-ares-crest-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 330px;
+}
+
+.arp-ares-orbit-outer,
+.arp-ares-orbit-inner {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.arp-ares-orbit-outer {
+  width: 292px;
+  height: 292px;
+  border: 2px dashed rgba(229, 193, 123, 0.55);
+  animation: arpOrbitSpin 16s linear infinite;
+}
+
+.arp-ares-orbit-inner {
+  width: 252px;
+  height: 252px;
+  border: 1.5px solid rgba(235, 95, 52, 0.48);
+  animation: arpOrbitSpin 10s linear infinite reverse;
+}
+
+@keyframes arpOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.arp-ares-medallion {
+  position: relative;
+  z-index: 2;
+  width: 218px;
+  height: 218px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3.5px solid #edd19a;
+  box-shadow:
+    0 22px 52px rgba(0, 0, 0, 0.65),
+    0 0 44px rgba(229, 193, 123, 0.5),
+    0 0 24px rgba(220, 72, 38, 0.35);
+  animation: arpLogo3DSpin 9s linear infinite;
+  transform-style: preserve-3d;
+}
+
+.arp-ares-medallion img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.arp-ares-badge {
+  margin-top: 22px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(229, 193, 123, 0.14);
+  border: 1px solid rgba(229, 193, 123, 0.45);
+  color: #edd19a;
+  font: 700 10.5px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.14em;
+}
+
+.arp-ares-eyebrow {
+  margin: 0 0 8px;
+  font: 700 11px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.16em;
+  color: #d4af6a;
+}
+
+.arp-ares-copy h2 {
+  margin: 0 0 18px;
+  font: 700 clamp(32px, 4vw, 48px)/1.1 "Playfair Display", serif;
+  color: #fff4df;
+  text-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+}
+
+.arp-war-launch-btn {
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1.5px solid #f7d996;
+  background: linear-gradient(135deg, #8b1e14 0%, #c93b1e 50%, #e5a93b 100%);
+  color: #fff9ec;
+  font: 700 13px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(201, 59, 30, 0.45), 0 0 20px rgba(229, 193, 123, 0.3);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.arp-war-launch-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 14px 36px rgba(201, 59, 30, 0.65), 0 0 28px rgba(229, 193, 123, 0.55);
+}
+
+/* 7. FULL-SCREEN 3D GOD OF WAR BATTLE REALM (ARPIARES EMERALD & GOLD THEME) */
+.arp-war-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9992;
+  background: radial-gradient(circle at 50% 45%, #0a2e22 0%, #03120c 100%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arp-war-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#arp-war-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+
+#arp-war-canvas:active {
+  cursor: grabbing;
+}
+
+.arp-war-top-hud {
+  position: fixed;
+  top: 16px;
+  left: 18px;
+  right: 18px;
+  z-index: 9996;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  border-radius: 18px;
+  background: rgba(5, 29, 21, 0.78);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(229, 193, 123, 0.38);
+  box-shadow: 0 14px 38px rgba(2, 14, 10, 0.55);
+  color: #fff4df;
+}
+
+.arp-war-bottom-hud {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9996;
+  width: min(880px, calc(100vw - 32px));
+  padding: 18px 22px;
+  border-radius: 22px;
+  background: rgba(5, 29, 21, 0.84);
+  backdrop-filter: blur(18px);
+  border: 1.5px solid rgba(229, 193, 123, 0.42);
+  box-shadow: 0 24px 56px rgba(2, 14, 10, 0.65);
+  color: #fff4df;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.arp-war-film-box {
+  position: fixed;
+  inset: 84px 24px 24px;
+  z-index: 9997;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(3, 18, 12, 0.94);
+  backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(229, 193, 123, 0.5);
+  border-radius: 24px;
+  padding: 20px;
+}
+
+.arp-war-film-box.open {
+  display: flex;
+}
+
+.arp-war-film-box video {
+  width: 100%;
+  max-width: 960px;
+  max-height: calc(100vh - 180px);
+  border-radius: 16px;
+  border: 1px solid rgba(229, 193, 123, 0.45);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.arp-war-chapters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.arp-war-ch-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 169, 59, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f7e4bc;
+  font: 600 11px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.arp-war-ch-pill.active,
+.arp-war-ch-pill:hover {
+  background: linear-gradient(135deg, #c93b1e, #e5a93b);
+  color: #fff9ec;
+  border-color: #f7d996;
+}
+
+.arp-ares-quote {
+  margin: 0 0 8px;
+  padding-left: 18px;
+  border-left: 3px solid #e5c17b;
+  font: italic 500 clamp(16px, 1.8vw, 20px)/1.5 "Playfair Display", serif;
+  color: #f7e4bc;
+  transition: opacity 0.2s ease;
+}
+
+.arp-ares-quote-attr {
+  margin: 0 0 20px;
+  font: 700 11.5px/1 "DM Sans", sans-serif;
+  letter-spacing: 0.14em;
+  color: #d4af6a;
+}
+
+.arp-ares-pillars {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.arp-ares-pillars span {
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(229, 193, 123, 0.28);
+  font: 600 12px/1 "DM Sans", sans-serif;
+  color: #fff4df;
+}
+
+.arp-ares-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.arp-ares-next-btn {
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(229, 193, 123, 0.5);
+  background: rgba(255, 255, 255, 0.06);
+  color: #edd19a;
+  font: 600 12px/1 "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.arp-ares-next-btn:hover {
+  background: rgba(229, 193, 123, 0.2);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 820px) {
+  .arp-ares-section {
+    grid-template-columns: 1fr;
+    padding: 30px 22px;
+    text-align: center;
+  }
+  .arp-ares-quote {
+    padding-left: 0;
+    border-left: none;
+  }
+  .arp-ares-pillars,
+  .arp-ares-actions {
+    justify-content: center;
+  }
+}
+
+
+@media (max-width: 720px) {
+  html,
+  body {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+  .arp-header-3d-btn {
+    padding: 7px 11px;
+  }
+  .arp-header-3d-btn span {
+    display: none;
+  }
+  .arp-hero-3d-stage {
+    height: 230px;
+  }
+  .arp-modal-3d-stage {
+    height: 250px;
+  }
+  .arp-ares-section {
+    padding: 24px 16px;
+    gap: 22px;
+    min-height: auto;
+    margin: 20px 0 28px;
+  }
+  .arp-ares-crest-stage {
+    min-height: 210px;
+  }
+  .arp-ares-orbit-outer {
+    width: 204px;
+    height: 204px;
+  }
+  .arp-ares-orbit-inner {
+    width: 176px;
+    height: 176px;
+  }
+  .arp-ares-medallion {
+    width: 148px;
+    height: 148px;
+  }
+  .arp-ares-copy h2 {
+    font-size: 26px;
+  }
+  .arp-showroom-top-hud,
+  .arp-war-top-hud {
+    top: 8px;
+    left: 8px;
+    right: 8px;
+    padding: 9px 12px;
+    gap: 8px;
+  }
+  .arp-showroom-brand small {
+    display: none;
+  }
+  .arp-showroom-cats {
+    display: none;
+  }
+  .arp-showroom-controls {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .arp-showroom-bottom-hud,
+  .arp-war-bottom-hud {
+    bottom: 10px;
+    width: calc(100vw - 16px);
+    padding: 12px 14px;
+    gap: 8px;
+    max-height: 46dvh;
+    overflow-y: auto;
+  }
+  .arp-sr-nav {
+    width: 36px;
+    height: 36px;
+    font-size: 20px;
+  }
+  .arp-sr-card {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .arp-sr-meta {
+    min-width: 0;
+  }
+  .arp-sr-meta h3 {
+    font-size: 16px;
+  }
+  .arp-sr-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .arp-war-film-box {
+    inset: 76px 8px 10px;
+    padding: 12px;
+  }
+  .chat-drawer {
+    width: calc(100vw - 16px) !important;
+    max-height: 75dvh !important;
+  }
+}
+
+@media (hover: none) {
+  .arp-spatial-card {
+    transform: none !important;
+  }
+  .arp-spatial-card::after {
+    display: none;
+  }
+}

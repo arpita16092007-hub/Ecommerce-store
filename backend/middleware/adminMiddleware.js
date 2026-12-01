@@ -1,8 +1,7 @@
-
 const adminMiddleware = (req, res, next) => {
-    if (!req.user || req.user.role !== "admin") {
+    if (!req.user || req.user.role !== "admin" || req.user.adminVerified !== true) {
         return res.status(403).json({
-            message: "Access denied. Admins only."
+            message: "Admin secret verification required. You are currently in Customer mode."
         });
     }
 

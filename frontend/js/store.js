@@ -33,6 +33,8 @@ function refreshWishlistUI() {
   const saved = getSavedIds();
   const countEl = byId("wishlist-count");
   if (countEl) countEl.textContent = saved.length;
+  const drawerSaved = byId("drawer-saved-count");
+  if (drawerSaved) drawerSaved.textContent = saved.length;
   document.querySelectorAll("[data-save-id]").forEach(btn => {
     const isSaved = saved.includes(String(btn.dataset.saveId));
     btn.classList.toggle("saved", isSaved);
@@ -148,6 +150,9 @@ async function loadStore() {
     }
     renderHeroSpotlight();
     startHeroAutoplay();
+    window.dispatchEvent(new CustomEvent("arpiares:productsLoaded", {
+      detail: { products: allProducts, categories: allCategories }
+    }));
   } catch (error) {
     byId("product-grid").innerHTML = '<div class="loading-card">Couldn\'t load products. ' + escapeHTML(error.message) + '</div>';
     showNotice("Backend connection failed. Refresh this page once the server is ready.", true);
@@ -189,6 +194,7 @@ function renderProducts(products) {
       '</div>' +
     '</article>';
   }).join("");
+  window.dispatchEvent(new CustomEvent("arpiares:productsRendered", { detail: { products } }));
 }
 
 async function refreshCartCount() {
@@ -200,8 +206,10 @@ async function refreshCartCount() {
     const cart = await apiRequest("/api/cart");
     const count = (cart.items || []).reduce((n, item) => n + Number(item.quantity || 0), 0);
     byId("cart-count").textContent = count;
+    if (byId("drawer-bag-count")) byId("drawer-bag-count").textContent = count;
   } catch {
     byId("cart-count").textContent = "0";
+    if (byId("drawer-bag-count")) byId("drawer-bag-count").textContent = "0";
   }
 }
 
@@ -283,14 +291,32 @@ async function openProfile() {
 
 function updateAccountUI() {
   const user = getUser();
-  byId("account-label").textContent = user ? user.name.trim().split(/\s+/).at(0) : "Sign in / Sign up";
+  byId("account-label").textContent = user ? (user.name.trim().split(/\s+/).at(0) + " · My Dashboard") : "Sign in / Sign up";
   const logoutBtn = byId("header-logout-btn");
   if (logoutBtn) logoutBtn.classList.toggle("hidden", !user);
   const userLink = byId("user-nav-link");
   if (userLink) userLink.classList.toggle("hidden", !user);
+  const isVerifiedAdmin = Boolean(user && user.role === "admin" && user.adminVerified === true);
   const adminLink = byId("admin-nav-link");
   if (adminLink) {
-    adminLink.classList.toggle("hidden", !user || user.role !== "admin");
+    adminLink.classList.toggle("hidden", !isVerifiedAdmin);
+  }
+  const userCard = byId("drawer-user-card");
+  if (userCard) {
+    userCard.classList.toggle("hidden", !user);
+    if (user) {
+      if (byId("drawer-user-avatar")) byId("drawer-user-avatar").textContent = (user.name || "A").trim().charAt(0).toUpperCase();
+      if (byId("drawer-user-name")) byId("drawer-user-name").textContent = user.name || "Member";
+      if (byId("drawer-user-role")) {
+        byId("drawer-user-role").textContent = isVerifiedAdmin
+          ? "✦ Admin Verified · Full Access"
+          : (user.isAdminAccount ? "Customer Mode (Admin Locked)" : "✦ ARPIARES Member");
+      }
+    }
+  }
+  const unlockBox = byId("drawer-admin-unlock");
+  if (unlockBox) {
+    unlockBox.classList.toggle("hidden", !(user && user.isAdminAccount && !isVerifiedAdmin));
   }
 }
 
@@ -411,6 +437,12 @@ function openAuth(mode = "login") {
     ? 'Don\'t have an account? <button class="text-button" id="switch-auth">Create account</button>'
     : 'Already registered? <button class="text-button" id="switch-auth">Sign in</button>';
   byId("auth-message").textContent = "";
+  const adminWrap = byId("admin-code-wrap");
+  const adminField = byId("admin-code-field");
+  const adminInput = byId("auth-admin-code");
+  if (adminWrap) adminWrap.classList.toggle("hidden", mode !== "login");
+  if (adminField) adminField.classList.add("hidden");
+  if (adminInput) adminInput.value = "";
   openModal("auth-modal");
 }
 
@@ -446,6 +478,7 @@ async function showProduct(id) {
       '</div>' +
     '</div>';
     openModal("product-modal");
+    window.dispatchEvent(new CustomEvent("arpiares:productOpened", { detail: { product: p, gallery } }));
   } catch (e) {
     showNotice(e.message, true);
   }
@@ -610,12 +643,52 @@ if (e.target.value === "price-low") sorted.sort((a, b) => a.price - b.price);
 if (e.target.value === "price-high") sorted.sort((a, b) => b.price - a.price);
 renderProducts(selectedCategory ? sorted.filter(p => (p.categoryId?._id || p.categoryId) === selectedCategory) : sorted);
 });
+byId("toggle-admin-code-btn")?.addEventListener("click", () => {
+  byId("admin-code-field")?.classList.toggle("hidden");
+  byId("auth-admin-code")?.focus();
+});
+
+byId("drawer-admin-unlock-btn")?.addEventListener("click", async () => {
+  const code = byId("drawer-admin-code-input")?.value.trim();
+  const msgEl = byId("drawer-admin-unlock-msg");
+  if (!code) {
+    if (msgEl) msgEl.textContent = "Please enter your Admin Secret Code.";
+    return;
+  }
+  if (msgEl) msgEl.textContent = "Verifying…";
+  try {
+    const data = await apiRequest("/api/auth/verify-admin-code", {
+      method: "POST",
+      body: JSON.stringify({ adminCode: code })
+    });
+    localStorage.setItem("arpiares_token", data.token);
+    localStorage.setItem("arpiares_user", JSON.stringify(data.user));
+    if (byId("drawer-admin-code-input")) byId("drawer-admin-code-input").value = "";
+    if (msgEl) msgEl.textContent = "";
+    updateAccountUI();
+    showLuxuryToast({
+      title: "Admin Console Unlocked",
+      subtitle: "Secret code verified. Full Admin access enabled.",
+      actionText: "Open Admin Console →",
+      actionHref: "admin.html",
+      tone: "gold"
+    });
+  } catch (err) {
+    if (msgEl) msgEl.textContent = err.message;
+  }
+});
+
 byId("auth-form").addEventListener("submit", async e => {
 e.preventDefault();
 const message = byId("auth-message");
 message.textContent = "Please wait…";
 const body = { email: byId("auth-email").value.trim(), password: byId("auth-password").value };
-if (authMode === "signup") body.name = byId("auth-name").value.trim();
+if (authMode === "signup") {
+  body.name = byId("auth-name").value.trim();
+} else {
+  const code = byId("auth-admin-code")?.value.trim();
+  if (code) body.adminCode = code;
+}
 try {
 const data = await apiRequest(authMode === "signup" ? "/api/auth/signup" : "/api/auth/login", { method: "POST", body: JSON.stringify(body) });
 if (authMode === "signup") {
@@ -628,7 +701,16 @@ localStorage.setItem("arpiares_user", JSON.stringify(data.user));
 updateAccountUI();
 closeModal("auth-modal");
 await refreshCartCount();
-showNotice("Welcome, " + data.user.name + "!");
+if (data.user.isAdminAccount && !data.user.adminVerified) {
+  showNotice(data.message || "Signed in as Customer. Admin Console requires the Secret Code.");
+  showLuxuryToast({
+    title: "Customer Mode Active",
+    subtitle: data.message || "Enter your Admin Secret Code in Account & Menu to access Admin.",
+    tone: "gold"
+  });
+} else {
+  showNotice("Welcome, " + data.user.name + "!");
+}
 }
 } catch (err) {
 message.textContent = err.message;
@@ -685,6 +767,17 @@ byId("checkout-form").addEventListener("submit", async e => {
 updateAccountUI();
 loadStore();
 refreshCartCount();
+
+window.ARPIARES_STORE = {
+  getProducts: () => allProducts,
+  getCategories: () => allCategories,
+  addToCart,
+  toggleSavedProduct,
+  showProduct,
+  openCart,
+  getSavedIds,
+  money
+};
 
 let heroIndex = 0;
 let heroTimer = null;

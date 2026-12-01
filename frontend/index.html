@@ -8,10 +8,12 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css?v=40">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%2306271d'/><text x='50' y='68' font-size='56' text-anchor='middle' fill='%23e5c17b' font-family='Georgia,serif'>A</text></svg>">
+  <link rel="icon" type="image/svg+xml" href="images/arpiares-favicon.svg?v=1">
+  <link rel="apple-touch-icon" href="images/arpiares-logo.jpg?v=2">
 
   <link rel="stylesheet" href="css/upgrades.css?v=231">
   <link rel="stylesheet" href="css/arpibot.css?v=282" />
+  <link rel="stylesheet" href="css/three-3d.css?v=12" />
 </head>
 <body>
 
@@ -31,7 +33,7 @@
     <div class="arp-welcome-content">
       <div class="arp-crest-orbit-wrap">
         <div class="arp-crest-ring"></div>
-        <div class="arp-welcome-monogram">A</div>
+        <div class="arp-welcome-monogram" style="padding:0;overflow:hidden;"><img src="images/arpiares-logo.jpg" alt="ARPIARES" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:50%;"></div>
       </div>
       <p class="arp-welcome-brand">ARPIARES</p>
       <p class="arp-welcome-sub">SHOP · EXPLORE · CONQUER</p>
@@ -48,7 +50,7 @@
 
     <header class="site-header">
     <a class="brand" href="index.html">
-      <span class="brand-mark">A</span>
+      <span class="brand-mark" style="padding:0;overflow:hidden;"><img src="images/arpiares-logo.jpg" alt="ARPIARES" style="width:100%;height:100%;object-fit:cover;display:block;"></span>
       <span>ARPIARES <small>SHOP · EXPLORE · CONQUER</small></span>
     </a>
 
@@ -59,6 +61,7 @@
     </form>
 
     <div class="header-actions">
+      <button type="button" class="arp-header-3d-btn" id="header-open-showroom-btn" title="Enter 3D Virtual Boutique">✦ <span>3D Showroom</span></button>
       <button class="icon-button" id="replay-welcome-btn" title="Replay welcome intro" aria-label="Replay welcome intro">✦</button>
       <button class="icon-button" id="open-cart" title="Shopping bag" aria-label="Shopping bag">
         🛒 <span class="count" id="cart-count">0</span>
@@ -81,6 +84,31 @@
     </div>
 
     <div class="nav-drawer-body">
+      <div id="drawer-user-card" class="hidden" style="background:rgba(229,193,123,0.1);border:1px solid rgba(229,193,123,0.35);border-radius:14px;padding:12px 14px;margin-bottom:14px;color:#fff4df;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="drawer-user-avatar" style="width:38px;height:38px;border-radius:50%;background:#e5c17b;color:#06271d;font:700 16px/38px 'Playfair Display',serif;text-align:center;flex-shrink:0;">A</span>
+          <div style="min-width:0;flex:1;">
+            <strong id="drawer-user-name" style="display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Guest</strong>
+            <small id="drawer-user-role" style="display:block;font-size:11px;color:#d4af6a;">Customer Mode</small>
+          </div>
+          <a href="profile.html" style="font:600 11px 'DM Sans',sans-serif;color:#06271d;background:#e5c17b;padding:5px 9px;border-radius:999px;text-decoration:none;flex-shrink:0;">Dashboard →</a>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(229,193,123,0.22);font-size:11.5px;">
+          <div style="background:rgba(4,26,19,0.55);padding:6px 10px;border-radius:8px;">🛒 Bag: <b id="drawer-bag-count" style="color:#edd19a;">0</b></div>
+          <div style="background:rgba(4,26,19,0.55);padding:6px 10px;border-radius:8px;">❖ Saved: <b id="drawer-saved-count" style="color:#edd19a;">0</b></div>
+        </div>
+      </div>
+
+      <div id="drawer-admin-unlock" class="hidden" style="background:rgba(255,255,255,0.06);border:1px dashed rgba(229,193,123,0.45);border-radius:14px;padding:12px;margin-bottom:14px;">
+        <p style="margin:0 0 6px;font-size:11.5px;color:#edd19a;font-weight:600;">🔐 Admin Secret Code</p>
+        <p style="margin:0 0 8px;font-size:11px;color:rgba(255,244,223,0.75);">Currently browsing as Customer. Enter your secret code to enter the Admin Console:</p>
+        <div style="display:flex;gap:6px;">
+          <input id="drawer-admin-code-input" type="password" placeholder="Secret code…" style="flex:1;min-width:0;padding:7px 10px;border-radius:8px;border:1px solid rgba(229,193,123,0.4);background:#041a13;color:#fff4df;font-size:12px;">
+          <button type="button" id="drawer-admin-unlock-btn" style="padding:7px 11px;border-radius:8px;border:none;background:#e5c17b;color:#06271d;font:700 11.5px 'DM Sans',sans-serif;cursor:pointer;">Unlock</button>
+        </div>
+        <p id="drawer-admin-unlock-msg" style="margin:6px 0 0;font-size:11px;color:#f8b4b4;"></p>
+      </div>
+
       <div class="nav-drawer-section">
         <p class="sidebar-heading">ACCOUNT &amp; ORDERS</p>
         <button type="button" class="drawer-item-btn" id="open-auth">♙ <span id="account-label">Sign in / Sign up</span></button>
@@ -131,6 +159,37 @@
             <span>✦ 100% Artisan-Crafted</span>
             <span>🔄 7-Day Easy Returns</span>
           </div>
+
+          <div class="arp-hero-atelier-grid">
+            <button type="button" class="arp-atelier-card interactive" onclick="document.getElementById('header-open-showroom-btn')?.click()">
+              <span class="arp-at-ico">❖</span>
+              <div>
+                <strong>3D Virtual Boutique</strong>
+                <small>Orbit &amp; inspect every piece in 360° →</small>
+              </div>
+            </button>
+            <div class="arp-atelier-card">
+              <span class="arp-at-ico">⚡</span>
+              <div>
+                <strong>Same-Day Dispatch</strong>
+                <small>Orders before 2:00 PM IST ship today</small>
+              </div>
+            </div>
+            <div class="arp-atelier-card">
+              <span class="arp-at-ico">★</span>
+              <div>
+                <strong>4.9 / 5 Client Rating</strong>
+                <small>Multi-point inspected luxury craft</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="arp-hero-quick-moods" aria-label="Quick collection shortcuts">
+            <span>CURATED MOODS:</span>
+            <a href="#catalog" onclick="document.getElementById('sort-select').value='featured';document.getElementById('sort-select').dispatchEvent(new Event('change'));">✦ New Arrivals</a>
+            <a href="#catalog" onclick="document.getElementById('sort-select').value='price-low';document.getElementById('sort-select').dispatchEvent(new Event('change'));">💎 Best Value</a>
+            <a href="#catalog" onclick="document.getElementById('sort-select').value='price-high';document.getElementById('sort-select').dispatchEvent(new Event('change'));">👑 Signature Luxury</a>
+          </div>
         </div>
 
         <div class="hero-showcase" id="hero-showcase">
@@ -142,6 +201,40 @@
             <button type="button" class="hero-nav-arrow" id="hero-prev" aria-label="Previous highlight">‹</button>
             <div class="hero-dots" id="hero-dots"></div>
             <button type="button" class="hero-nav-arrow" id="hero-next" aria-label="Next highlight">›</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- House of ARPIARES · Monumental Ares Crest & 3D War Realm Section -->
+      <section class="arp-ares-section" id="ares-ethos" aria-label="House of ARPIARES — The Ares Crest">
+        <div class="arp-ares-crest-stage">
+          <div class="arp-ares-orbit-outer"></div>
+          <div class="arp-ares-orbit-inner"></div>
+          <div class="arp-ares-medallion">
+            <img src="images/arpiares-logo.jpg" alt="ARPIARES Ares Crest Logo">
+          </div>
+          <span class="arp-ares-badge">⚔️ HOUSE OF ARES · EST. 2026</span>
+        </div>
+
+        <div class="arp-ares-copy">
+          <p class="arp-ares-eyebrow">⚔️ THE SPIRIT OF ARES · GOD OF WAR</p>
+          <h2>Life Is a Real Challenge.<br>We Conquer to Win.</h2>
+          <blockquote class="arp-ares-quote" id="arp-ares-quote-text">
+            “Strength is not given by the gods—it is forged in every battle you refuse to lose.”
+          </blockquote>
+          <p class="arp-ares-quote-attr" id="arp-ares-quote-attr">— ARES · WILL OF IRON</p>
+
+          <div class="arp-ares-pillars">
+            <span>⚔️ Unyielding Craft</span>
+            <span>🛡️ Timeless Armor</span>
+            <span>🔥 Conquer Every Battle</span>
+            <span>👑 Sovereign Victory</span>
+          </div>
+
+          <div class="arp-ares-actions">
+            <button type="button" class="arp-war-launch-btn" id="open-war-realm-btn">⚔️ ENTER 3D WAR REALM</button>
+            <button type="button" class="arp-ares-next-btn" id="arp-ares-next-quote">↻ Next Ares Quote</button>
+            <button type="button" class="arp-showroom-launch-btn" onclick="document.getElementById('header-open-showroom-btn')?.click()">✦ 3D SHOWROOM</button>
           </div>
         </div>
       </section>
@@ -178,7 +271,7 @@
       <div class="arp-clean-footer-grid">
         <div class="arp-clean-col">
           <a class="brand footer-brand" href="index.html">
-            <span class="brand-mark">A</span>
+            <span class="brand-mark" style="padding:0;overflow:hidden;"><img src="images/arpiares-logo.jpg" alt="ARPIARES" style="width:100%;height:100%;object-fit:cover;display:block;"></span>
             <span>ARPIARES <small>SHOP · EXPLORE · CONQUER</small></span>
           </a>
           <p class="arp-clean-desc">A little luxury, every day. Thoughtfully handpicked essentials and timeless lifestyle pieces delivered across India.</p>
@@ -224,7 +317,7 @@
   <div class="overlay" id="auth-modal" aria-hidden="true">
     <div class="modal auth-modal" role="dialog" aria-labelledby="auth-title">
       <button class="close-button" data-close="auth-modal" aria-label="Close">×</button>
-      <div class="modal-brand">A</div>
+      <div class="modal-brand" style="padding:0;overflow:hidden;"><img src="images/arpiares-logo.jpg" alt="ARPIARES" style="width:100%;height:100%;object-fit:cover;display:block;"></div>
       <p class="eyebrow center">WELCOME TO ARPIARES</p>
       <h2 id="auth-title">Welcome back.</h2>
       <p class="muted center" id="auth-subtitle">Sign in to continue your journey.</p>
@@ -238,6 +331,12 @@
         <label>Password
           <input name="password" id="auth-password" type="password" autocomplete="current-password" required placeholder="Minimum 6 characters">
         </label>
+        <div id="admin-code-wrap" style="margin-top:2px;">
+          <button type="button" class="text-button small" id="toggle-admin-code-btn" style="padding:0;font-size:12px;color:#06271d;font-weight:600;">🔐 Signing in as Admin? Enter Secret Code</button>
+          <label id="admin-code-field" class="hidden" style="margin-top:8px;">Admin Secret Code (Required for Admin Console)
+            <input name="adminCode" id="auth-admin-code" type="password" autocomplete="off" placeholder="Leave blank to browse as Customer">
+          </label>
+        </div>
         <button class="primary-button" type="submit" id="auth-submit">LOGIN →</button>
         <p class="form-message" id="auth-message"></p>
       </form>
@@ -327,9 +426,25 @@
     </div>
   </div>
   <script src="js/api.js?v=40" defer></script>
-  <script src="js/store.js?v=40" defer></script>
-  <script src="js/chat.js?v=45" defer></script>
+  <script src="js/store.js?v=41" defer></script>
+  <script src="js/chat.js?v=48" defer></script>
   <script src="js/icons.js?v=40" defer></script>
+  <script type="module">
+    try {
+      const THREE = await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js");
+      window.THREE = THREE;
+      window.dispatchEvent(new Event("arpiares:threeReady"));
+    } catch {
+      try {
+        const THREE = await import("https://unpkg.com/three@0.160.0/build/three.module.min.js");
+        window.THREE = THREE;
+        window.dispatchEvent(new Event("arpiares:threeReady"));
+      } catch (err) {
+        console.warn("Three.js CDN failed to load:", err);
+      }
+    }
+  </script>
+  <script src="js/three-experience.js?v=9" defer></script>
 
 
 
@@ -407,8 +522,47 @@
     "#reviewsList, .reviews-grid, .feedback-grid, [id*='review'] .grid, [id*='feedback'] .grid"
   );
   reviewContainers.forEach((grid) => grid.classList.add("arpiares-feedback-grid"));
+
+  // 3. Ares / God of War Quote Switcher in #ares-ethos
+  const aresQuotes = [
+    {
+      text: "“Strength is not given by the gods—it is forged in every battle you refuse to lose.”",
+      attr: "— ARES · WILL OF IRON"
+    },
+    {
+      text: "“He who masters himself conquers every realm before a single blade is drawn.”",
+      attr: "— ARES · CROWN OF DISCIPLINE"
+    },
+    {
+      text: "“Carry what outlives the storm. True power needs no noise—only presence.”",
+      attr: "— ARES · LEGACY OF GOLD"
+    },
+    {
+      text: "“Rise sharper than the steel that tested you; even Olympus bows to relentless will.”",
+      attr: "— ARES · UNBROKEN SPIRIT"
+    }
+  ];
+  let aresIdx = 0;
+  const qText = document.getElementById("arp-ares-quote-text");
+  const qAttr = document.getElementById("arp-ares-quote-attr");
+  function showAresQuote(idx) {
+    if (!qText || !qAttr) return;
+    aresIdx = idx % aresQuotes.length;
+    qText.style.opacity = "0";
+    setTimeout(() => {
+      qText.textContent = aresQuotes[aresIdx].text;
+      qAttr.textContent = aresQuotes[aresIdx].attr;
+      qText.style.opacity = "1";
+    }, 180);
+  }
+  document.getElementById("arp-ares-next-quote")?.addEventListener("click", () => {
+    showAresQuote(aresIdx + 1);
+  });
+  setInterval(() => {
+    if (qText && !document.hidden) showAresQuote(aresIdx + 1);
+  }, 6500);
 })();
 </script>
-  <script src="js/arpibot.js?v=283"></script>
+  <script src="js/arpibot.js?v=286"></script>
 </body>
 </html>

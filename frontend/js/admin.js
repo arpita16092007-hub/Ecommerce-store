@@ -18,19 +18,64 @@ let adminProducts = [];
 let adminCategories = [];
 let adminOrders = [];
 let stagedImages = [];
+let adminOrderStatusFilter = "";
 
 function checkAdminAccess() {
   const user = getUser();
-  if (!getToken() || !user || user.role !== "admin") {
-    byId("admin-message").textContent = "This account is not an admin. Admin-only actions are disabled.";
-    byId("admin-message").style.color = "#a3442f";
+  const isVerifiedAdmin = Boolean(getToken() && user && user.role === "admin" && user.adminVerified === true);
+  const gate = byId("admin-secret-gate");
+  const layout = byId("admin-layout-wrap");
+
+  if (!isVerifiedAdmin) {
+    if (gate) gate.classList.remove("hidden");
+    if (layout) layout.classList.add("hidden");
+    const gateForm = byId("admin-gate-form");
+    const gateDesc = byId("admin-gate-desc");
+    if (user && user.isAdminAccount) {
+      if (gateDesc) gateDesc.textContent = "You are currently in Customer Mode. Enter your Admin Secret Code to enter the Control Room.";
+      if (gateForm) gateForm.classList.remove("hidden");
+    } else if (getToken() && user) {
+      if (gateDesc) gateDesc.textContent = "This account is Customer-only. Only verified Admin accounts with the Secret Code can enter.";
+      if (gateForm) gateForm.classList.add("hidden");
+    } else {
+      if (gateDesc) gateDesc.textContent = "Please sign in on the Storefront first. Without the Admin Secret Code, you will stay in Customer mode.";
+      if (gateForm) gateForm.classList.add("hidden");
+    }
     document.querySelectorAll("#product-form button, #category-form button, #faq-form button, #refresh-orders-btn, #refresh-support-btn").forEach(btn => {
       btn.disabled = true;
     });
     return false;
   }
+
+  if (gate) gate.classList.add("hidden");
+  if (layout) layout.classList.remove("hidden");
+  document.querySelectorAll("#product-form button, #category-form button, #faq-form button, #refresh-orders-btn, #refresh-support-btn").forEach(btn => {
+    btn.disabled = false;
+  });
   return true;
 }
+
+byId("admin-gate-form")?.addEventListener("submit", async e => {
+  e.preventDefault();
+  const code = byId("admin-gate-code")?.value.trim();
+  const msg = byId("admin-gate-msg");
+  if (!code) return;
+  if (msg) msg.textContent = "Verifying Secret Code…";
+  try {
+    const data = await apiRequest("/api/auth/verify-admin-code", {
+      method: "POST",
+      body: JSON.stringify({ adminCode: code })
+    });
+    localStorage.setItem("arpiares_token", data.token);
+    localStorage.setItem("arpiares_user", JSON.stringify(data.user));
+    if (msg) msg.textContent = "";
+    if (checkAdminAccess()) {
+      await loadAdmin();
+    }
+  } catch (err) {
+    if (msg) msg.textContent = err.message;
+  }
+});
 
 function compressImageFile(file) {
   return new Promise((resolve, reject) => {
@@ -120,9 +165,27 @@ function renderAdminOrders() {
   const ordersBox = byId("admin-orders-list");
   if (!ordersBox) return;
 
+  const q = (byId("admin-order-search")?.value || "").trim().toLowerCase();
+  const filtered = adminOrders.filter(o => {
+    if (adminOrderStatusFilter && o.orderStatus !== adminOrderStatusFilter) return false;
+    if (!q) return true;
+    const code = String(o._id).slice(-6).toLowerCase();
+    const cname = (o.userId?.name || "").toLowerCase();
+    const items = (o.items || []).map(i => i.name).join(" ").toLowerCase();
+    return code.includes(q) || cname.includes(q) || items.includes(q);
+  });
+
+  if (byId("stat-pending-orders")) {
+    byId("stat-pending-orders").textContent = adminOrders.filter(o => o.orderStatus === "Pending").length;
+  }
+  if (byId("stat-revenue")) {
+    const rev = adminOrders.filter(o => o.orderStatus !== "Cancelled").reduce((s, o) => s + Number(o.totalAmount || 0), 0);
+    byId("stat-revenue").textContent = money(rev);
+  }
+
   const statuses = ["Pending", "Confirmed", "Shipped", "Delivered", "Cancelled"];
-  ordersBox.innerHTML = adminOrders.length
-    ? adminOrders.map(o => {
+  ordersBox.innerHTML = filtered.length
+    ? filtered.map(o => {
         const customerName = o.userId?.name || "Customer";
         const customerEmail = o.userId?.email || "";
         const isDelivered = o.orderStatus === "Delivered";
@@ -229,7 +292,48 @@ async function loadSupportAdmin() {
   }
 }
 
+function renderAdminProducts() {
+  const listEl = byId("admin-product-list");
+  if (!listEl) return;
+  const q = (byId("admin-product-search")?.value || "").trim().toLowerCase();
+  const filtered = adminProducts.filter(p => {
+    if (!q) return true;
+    return (p.name + " " + (p.categoryId?.name || "")).toLowerCase().includes(q);
+  });
+  const lowStockCount = adminProducts.filter(p => Number(p.stock || 0) <= 5).length;
+  const alertBanner = lowStockCount > 0
+    ? '<div style="padding:10px 14px;margin-bottom:10px;border-radius:10px;background:#fff4e5;border:1px solid #e5a93b;color:#7a4b00;font-size:12.5px;font-weight:600;">⚠️ Low Stock Alert: ' + lowStockCount + ' product(s) have 5 or fewer units left. Use "+10 Stock" to restock instantly.</div>'
+    : "";
+
+  listEl.innerHTML = alertBanner + (filtered.length
+    ? filtered.map(p => {
+        const thumb = (Array.isArray(p.images) && p.images.at(0)) || p.imageUrl || "";
+        const cleanThumb = String(thumb).replace(/"/g, "&quot;");
+        const imgTag = cleanThumb
+          ? '<img src="' + cleanThumb + '" alt="' + escapeHTML(p.name) + '" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">'
+          : '<span class="brand-mark" style="display:flex;width:56px;height:56px;align-items:center;justify-content:center;">A</span>';
+        const angleCount = Array.isArray(p.images) && p.images.length > 1 ? " · " + p.images.length + " photos" : "";
+        const isLow = Number(p.stock || 0) <= 5;
+
+        return '<div class="admin-product-row">' +
+          '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
+            imgTag +
+            '<div><b>' + escapeHTML(p.name) + (isLow ? ' <span style="color:#a3442f;font-size:11px;">(Low Stock)</span>' : '') + '</b><small>' +
+              escapeHTML(p.categoryId?.name || "Uncategorized") + " · " + money(p.price) + " · Stock: " + p.stock + angleCount +
+            '</small></div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;align-items:center;">' +
+            '<button type="button" class="add-button" style="padding:4px 9px;font-size:11px;" data-quick-restock="' + escapeHTML(p._id) + '">+10 Stock</button>' +
+            '<button type="button" class="text-button" data-edit-product="' + escapeHTML(p._id) + '">Edit</button>' +
+            '<button type="button" class="text-button" data-delete-product="' + escapeHTML(p._id) + '" style="color:#a3442f;">Delete</button>' +
+          '</div>' +
+        '</div>';
+      }).join("")
+    : '<p class="muted">No matching products in catalogue.</p>');
+}
+
 async function loadAdmin() {
+  if (!checkAdminAccess()) return;
   try {
     const [productData, categoryData] = await Promise.all([
       apiRequest("/api/products?limit=100"),
@@ -253,29 +357,9 @@ async function loadAdmin() {
       '<span class="category-chip">' + escapeHTML(c.name) + '</span>'
     ).join("");
 
-    byId("admin-product-list").innerHTML = adminProducts.map(p => {
-      const thumb = (Array.isArray(p.images) && p.images.at(0)) || p.imageUrl || "";
-      const cleanThumb = String(thumb).replace(/"/g, "&quot;");
-      const imgTag = cleanThumb
-        ? '<img src="' + cleanThumb + '" alt="' + escapeHTML(p.name) + '" style="width:56px;height:56px;object-fit:cover;border-radius:8px;">'
-        : '<span class="brand-mark" style="display:flex;width:56px;height:56px;align-items:center;justify-content:center;">A</span>';
-      const angleCount = Array.isArray(p.images) && p.images.length > 1 ? " · " + p.images.length + " photos" : "";
+    renderAdminProducts();
 
-      return '<div class="admin-product-row">' +
-        '<div style="display:flex;align-items:center;gap:12px;min-width:0;">' +
-          imgTag +
-          '<div><b>' + escapeHTML(p.name) + '</b><small>' +
-            escapeHTML(p.categoryId?.name || "Uncategorized") + " · " + money(p.price) + " · Stock: " + p.stock + angleCount +
-          '</small></div>' +
-        '</div>' +
-        '<div style="display:flex;gap:8px;">' +
-          '<button type="button" class="text-button" data-edit-product="' + escapeHTML(p._id) + '">Edit</button>' +
-          '<button type="button" class="text-button" data-delete-product="' + escapeHTML(p._id) + '" style="color:#a3442f;">Delete</button>' +
-        '</div>' +
-      '</div>';
-    }).join("");
-
-    if (getToken() && getUser()?.role === "admin") {
+    if (getToken() && getUser()?.role === "admin" && getUser()?.adminVerified === true) {
       const orderData = await apiRequest("/api/orders");
       adminOrders = orderData.orders || [];
       renderAdminOrders();
@@ -551,3 +635,38 @@ loadAdmin();
     bindSidebar();
   }
 })();
+
+byId("admin-order-search")?.addEventListener("input", renderAdminOrders);
+byId("admin-product-search")?.addEventListener("input", renderAdminProducts);
+document.addEventListener("click", async e => {
+  const restockBtn = e.target.closest("[data-quick-restock]");
+  if (restockBtn) {
+    const pid = restockBtn.dataset.quickRestock;
+    const prod = adminProducts.find(p => String(p._id) === String(pid));
+    if (prod) {
+      restockBtn.disabled = true;
+      try {
+        await apiRequest("/api/products/" + pid, {
+          method: "PUT",
+          body: JSON.stringify({ stock: Number(prod.stock || 0) + 10 })
+        });
+        byId("admin-message").textContent = "Added +10 stock to " + prod.name + ".";
+        await loadAdmin();
+      } catch (err) {
+        byId("admin-message").textContent = err.message;
+        restockBtn.disabled = false;
+      }
+    }
+    return;
+  }
+
+  const btn = e.target.closest("[data-a-status]");
+  if (!btn) return;
+  adminOrderStatusFilter = btn.dataset.aStatus || "";
+  document.querySelectorAll("[data-a-status]").forEach(b => {
+    const active = (b.dataset.aStatus || "") === adminOrderStatusFilter;
+    b.style.background = active ? "#06271d" : "";
+    b.style.color = active ? "#edd19a" : "";
+  });
+  renderAdminOrders();
+});
