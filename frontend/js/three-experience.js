@@ -1520,17 +1520,9 @@
         '</div>' +
         '<div class="arp-showroom-controls">' +
           '<button type="button" class="arp-sr-cat-pill" id="arp-war-voice">🔊 Play Story w/ Voice</button>' +
-          '<button type="button" class="arp-sr-cat-pill" id="arp-war-film-btn">🎬 Watch 3D Film</button>' +
           '<button type="button" class="arp-sr-cat-pill" id="arp-war-auto">▶ Auto-Conquer</button>' +
           '<button type="button" class="arp-showroom-close" id="arp-war-close">✕ Exit War Realm</button>' +
         '</div>' +
-      '</div>' +
-      '<div class="arp-war-film-box" id="arp-war-film-box">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;width:100%;max-width:960px;margin-bottom:12px;">' +
-          '<strong style="font:700 18px \'Playfair Display\',serif;color:#edd19a;">⚔️ Ares: Bane of the Giants — 60s 3D Short Film</strong>' +
-          '<button type="button" class="arp-showroom-close" id="arp-war-film-close">✕ Back to 3D Scene</button>' +
-        '</div>' +
-        '<video id="arp-war-video" controls playsinline src="video/ares-war-film.mp4"></video>' +
       '</div>' +
       '<div class="arp-war-bottom-hud">' +
         '<div style="flex:1;min-width:240px;">' +
@@ -1887,9 +1879,6 @@
         audio.pause();
         audio.currentTime = 0;
       }
-      const video = document.getElementById("arp-war-video");
-      if (video) video.pause();
-      document.getElementById("arp-war-film-box")?.classList.remove("open");
       const voiceBtn = document.getElementById("arp-war-voice");
       if (voiceBtn) {
         voiceBtn.classList.remove("active");
@@ -1936,18 +1925,6 @@
       }
     });
 
-    const filmBox = document.getElementById("arp-war-film-box");
-    const filmVid = document.getElementById("arp-war-video");
-    document.getElementById("arp-war-film-btn")?.addEventListener("click", () => {
-      warAudio?.pause();
-      filmBox?.classList.add("open");
-      filmVid?.play().catch(() => {});
-    });
-    document.getElementById("arp-war-film-close")?.addEventListener("click", () => {
-      filmVid?.pause();
-      filmBox?.classList.remove("open");
-    });
-
     document.getElementById("arp-war-close")?.addEventListener("click", closeWarRealm);
     document.getElementById("arp-war-strike")?.addEventListener("click", () => setChapter(currentChapter + 1));
     document.getElementById("arp-war-auto")?.addEventListener("click", (e) => {
@@ -1977,6 +1954,154 @@
   }
 
   /* =========================================================================
+     8. 360° ROTATABLE 3D ARES CREST MEDALLION & INTERACTIVE BRAND LOGOS
+     ========================================================================= */
+  function initAresCrest3D() {
+    if (!hasThree()) return;
+    const stage = document.querySelector(".arp-ares-crest-stage");
+    const oldMedallion = stage?.querySelector(".arp-ares-medallion");
+    if (!stage || !oldMedallion || document.getElementById("arp-ares-3d-canvas")) return;
+
+    oldMedallion.style.display = "none";
+    const o1 = stage.querySelector(".arp-ares-orbit-outer");
+    const o2 = stage.querySelector(".arp-ares-orbit-inner");
+    if (o1) o1.style.display = "none";
+    if (o2) o2.style.display = "none";
+
+    const canvas = document.createElement("canvas");
+    canvas.id = "arp-ares-3d-canvas";
+    canvas.style.cssText = "width:230px;height:230px;display:block;cursor:grab;touch-action:none;position:relative;z-index:2;";
+    stage.insertBefore(canvas, stage.querySelector(".arp-ares-badge"));
+
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    } catch {
+      oldMedallion.style.display = "";
+      canvas.remove();
+      return;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(230, 230);
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 30);
+    camera.position.set(0, 0.25, 5.2);
+    camera.lookAt(0, 0, 0);
+
+    scene.add(new THREE.AmbientLight(0xfff4df, 1.1));
+    const key = new THREE.DirectionalLight(0xffe7b3, 2.5);
+    key.position.set(3, 5, 5);
+    scene.add(key);
+    const rim = new THREE.PointLight(0xe5c17b, 2.8, 12);
+    rim.position.set(-4, 2, 3);
+    scene.add(rim);
+
+    const goldMat = createGoldMaterial({ metalness: 0.92, roughness: 0.16 });
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const faceTex = loadProductTexture("images/arpiares-logo.jpg?v=3", "ARPIARES", (tex) => {
+      tex.center.set(0.5, 0.5);
+      tex.repeat.set(0.84, 0.84);
+      fMat.map = tex;
+      fMat.needsUpdate = true;
+      bMat.map = tex;
+      bMat.needsUpdate = true;
+    });
+    const fMat = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.28, roughness: 0.22 });
+    const bMat = new THREE.MeshStandardMaterial({ map: faceTex, metalness: 0.28, roughness: 0.22 });
+
+    const coinRim = new THREE.Mesh(new THREE.CylinderGeometry(1.24, 1.24, 0.22, 64, 1, true), goldMat);
+    coinRim.rotation.x = Math.PI / 2;
+    group.add(coinRim);
+
+    const frontFace = new THREE.Mesh(new THREE.CircleGeometry(1.24, 64), fMat);
+    frontFace.position.z = 0.112;
+    group.add(frontFace);
+
+    const backFace = new THREE.Mesh(new THREE.CircleGeometry(1.24, 64), bMat);
+    backFace.rotation.y = Math.PI;
+    backFace.position.z = -0.112;
+    group.add(backFace);
+
+    const outerRing = new THREE.Mesh(new THREE.TorusGeometry(1.58, 0.024, 12, 80), createGoldMaterial({ transparent: true, opacity: 0.8 }));
+    outerRing.rotation.x = Math.PI / 3;
+    scene.add(outerRing);
+
+    const innerRing = new THREE.Mesh(new THREE.TorusGeometry(1.74, 0.018, 12, 80), createGoldMaterial({ transparent: true, opacity: 0.48 }));
+    innerRing.rotation.x = -Math.PI / 3.2;
+    scene.add(innerRing);
+
+    let dragging = false;
+    let px = 0;
+    let velY = 0.018;
+    canvas.addEventListener("pointerdown", (e) => {
+      dragging = true;
+      px = e.clientX;
+      canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const dx = e.clientX - px;
+      px = e.clientX;
+      group.rotation.y += dx * 0.022;
+      velY = dx * 0.005;
+    });
+    const stop = () => { dragging = false; };
+    canvas.addEventListener("pointerup", stop);
+    canvas.addEventListener("pointercancel", stop);
+
+    const clock = new THREE.Clock();
+    function loop() {
+      requestAnimationFrame(loop);
+      if (document.hidden || showroomOpen) return;
+      const t = clock.getElapsedTime();
+      if (!dragging) {
+        group.rotation.y += velY;
+        velY += (0.018 - velY) * 0.03;
+      }
+      group.rotation.x = Math.sin(t * 1.4) * 0.12;
+      outerRing.rotation.z = t * 0.6;
+      innerRing.rotation.z = -t * 0.45;
+      renderer.render(scene, camera);
+    }
+    loop();
+  }
+
+  function initInteractiveLogoSpin() {
+    document.querySelectorAll(".brand-mark, .modal-brand").forEach((el) => {
+      if (el.dataset.spinBound) return;
+      el.dataset.spinBound = "1";
+      el.style.cursor = "grab";
+      el.style.touchAction = "none";
+      let dragging = false;
+      let startX = 0;
+      let angle = 0;
+      el.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        startX = e.clientX;
+        el.style.animation = "none";
+        el.setPointerCapture(e.pointerId);
+      });
+      el.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        angle += (e.clientX - startX) * 1.8;
+        startX = e.clientX;
+        el.style.transform = "perspective(500px) rotateY(" + angle + "deg)";
+      });
+      const release = () => {
+        if (!dragging) return;
+        dragging = false;
+        el.style.animation = "";
+        el.style.transform = "";
+      };
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+    });
+  }
+
+  /* =========================================================================
      BOOT
      ========================================================================= */
   let webglBooted = false;
@@ -1984,6 +2109,7 @@
     if (webglBooted || !hasThree()) return;
     webglBooted = true;
     initWelcome3DCrest();
+    initAresCrest3D();
     initAmbient3DBackdrop();
     initHero3DStage();
     init3DShowroom();
@@ -1992,6 +2118,7 @@
   }
 
   function boot() {
+    initInteractiveLogoSpin();
     init3DProductCards();
     if (hasThree()) {
       bootWebGL();
