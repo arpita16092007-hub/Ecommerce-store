@@ -13,7 +13,7 @@
 
   <link rel="stylesheet" href="css/upgrades.css?v=231">
   <link rel="stylesheet" href="css/arpibot.css?v=282" />
-  <link rel="stylesheet" href="css/three-3d.css?v=13" />
+  <link rel="stylesheet" href="css/three-3d.css?v=14" />
 </head>
 <body>
 
@@ -249,7 +249,30 @@
             <option value="featured">Newest first</option>
             <option value="price-low">Price: low to high</option>
             <option value="price-high">Price: high to low</option>
+            <option value="name-asc">Name: A to Z</option>
           </select>
+        </div>
+
+        <!-- Luxury Multi-Filter Bar -->
+        <div class="arp-filter-bar" id="arp-filter-bar" aria-label="Filter products">
+          <div class="arp-filter-group">
+            <span class="arp-filter-label">PRICE:</span>
+            <button type="button" class="arp-filter-pill active" data-price-band="all">All Prices</button>
+            <button type="button" class="arp-filter-pill" data-price-band="0-999">Under ₹999</button>
+            <button type="button" class="arp-filter-pill" data-price-band="1000-2500">₹1,000 – ₹2,500</button>
+            <button type="button" class="arp-filter-pill" data-price-band="2501-999999">Above ₹2,500</button>
+          </div>
+
+          <div class="arp-filter-group arp-filter-slider-wrap">
+            <label for="filter-price-range" class="arp-filter-label">MAX: <b id="filter-price-val">Any</b></label>
+            <input type="range" id="filter-price-range" min="500" max="10000" step="250" value="10000" aria-label="Maximum price filter">
+          </div>
+
+          <div class="arp-filter-group">
+            <button type="button" class="arp-filter-pill" id="filter-stock-btn" aria-pressed="false">✓ In Stock Only</button>
+            <span class="arp-filter-count" id="filter-result-count">Loading…</span>
+            <button type="button" class="arp-filter-reset hidden" id="filter-reset-btn">✕ Reset</button>
+          </div>
         </div>
 
         <p class="notice" id="notice" role="status"></p>
@@ -426,7 +449,7 @@
     </div>
   </div>
   <script src="js/api.js?v=40" defer></script>
-  <script src="js/store.js?v=41" defer></script>
+  <script src="js/store.js?v=42" defer></script>
   <script src="js/chat.js?v=48" defer></script>
   <script src="js/icons.js?v=40" defer></script>
   <script type="module">

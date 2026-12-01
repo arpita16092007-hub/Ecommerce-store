@@ -144,10 +144,8 @@ async function loadStore() {
     if (initialCatParam) {
       selectedCategory = String(initialCatParam);
       renderCategories();
-      renderProducts(allProducts.filter(p => String(p.categoryId?._id || p.categoryId || "") === selectedCategory));
-    } else {
-      renderProducts(allProducts);
     }
+    applyAllFilters();
     renderHeroSpotlight();
     startHeroAutoplay();
     window.dispatchEvent(new CustomEvent("arpiares:productsLoaded", {
@@ -497,16 +495,13 @@ document.addEventListener("click", async e => {
     thumb.classList.add("active");
   }
 
-  const category = e.target.closest("[data-category]");
+    const category = e.target.closest("[data-category]");
   if (category) {
     selectedCategory = String(category.dataset.category || "");
     document.querySelectorAll("[data-category]").forEach(b =>
       b.classList.toggle("active", String(b.dataset.category || "") === selectedCategory)
     );
-    const filtered = selectedCategory
-      ? allProducts.filter(p => String(p.categoryId?._id || p.categoryId || "") === selectedCategory)
-      : allProducts;
-    renderProducts(filtered);
+    applyAllFilters();
     closeNavDrawer();
   }
 const add = e.target.closest("[data-add]");
@@ -631,17 +626,102 @@ async function openOrders() {
 }
 
 
-byId("search-form").addEventListener("submit", e => {
-e.preventDefault();
-const q = byId("search-input").value.trim().toLowerCase();
-const base = selectedCategory ? allProducts.filter(p => (p.categoryId?._id || p.categoryId) === selectedCategory) : allProducts;
-renderProducts(base.filter(p => (p.name + " " + p.description).toLowerCase().includes(q)));
+let filterMinPrice = 0;
+let filterMaxPrice = Infinity;
+let filterInStockOnly = false;
+
+function applyAllFilters() {
+  const q = (byId("search-input")?.value || "").trim().toLowerCase();
+  const sortMode = byId("sort-select")?.value || "featured";
+
+  let list = allProducts.filter(p => {
+    if (selectedCategory && String(p.categoryId?._id || p.categoryId || "") !== selectedCategory) return false;
+    const price = Number(p.price || 0);
+    if (price < filterMinPrice || price > filterMaxPrice) return false;
+    if (filterInStockOnly && Number(p.stock || 0) < 1) return false;
+    if (q) {
+      const hay = `${p.name} ${p.description || ""} ${p.categoryId?.name || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sortMode === "price-low") list.sort((a, b) => a.price - b.price);
+  else if (sortMode === "price-high") list.sort((a, b) => b.price - a.price);
+  else if (sortMode === "name-asc") list.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+
+  renderProducts(list);
+
+  const countEl = byId("filter-result-count");
+  if (countEl) {
+    countEl.textContent = `Showing ${list.length} of ${allProducts.length} pieces`;
+  }
+  const hasActiveFilter = Boolean(
+    selectedCategory || q || filterMinPrice > 0 || filterMaxPrice < Infinity || filterInStockOnly || sortMode !== "featured"
+  );
+  byId("filter-reset-btn")?.classList.toggle("hidden", !hasActiveFilter);
+}
+
+byId("search-form")?.addEventListener("submit", e => {
+  e.preventDefault();
+  applyAllFilters();
 });
-byId("sort-select").addEventListener("change", e => {
-const sorted = [...allProducts];
-if (e.target.value === "price-low") sorted.sort((a, b) => a.price - b.price);
-if (e.target.value === "price-high") sorted.sort((a, b) => b.price - a.price);
-renderProducts(selectedCategory ? sorted.filter(p => (p.categoryId?._id || p.categoryId) === selectedCategory) : sorted);
+byId("search-input")?.addEventListener("input", applyAllFilters);
+byId("sort-select")?.addEventListener("change", applyAllFilters);
+
+document.addEventListener("click", e => {
+  const bandBtn = e.target.closest("[data-price-band]");
+  if (bandBtn) {
+    const band = bandBtn.dataset.priceBand;
+    document.querySelectorAll("[data-price-band]").forEach(b => b.classList.toggle("active", b === bandBtn));
+    if (band === "all") {
+      filterMinPrice = 0;
+      filterMaxPrice = Infinity;
+      if (byId("filter-price-range")) byId("filter-price-range").value = "10000";
+      if (byId("filter-price-val")) byId("filter-price-val").textContent = "Any";
+    } else {
+      const [lo, hi] = band.split("-").map(Number);
+      filterMinPrice = lo || 0;
+      filterMaxPrice = hi || Infinity;
+      if (byId("filter-price-range") && hi < 10000) byId("filter-price-range").value = String(hi);
+      if (byId("filter-price-val")) byId("filter-price-val").textContent = hi >= 999999 ? "Any" : money(hi);
+    }
+    applyAllFilters();
+  }
+
+  if (e.target.closest("#filter-stock-btn")) {
+    filterInStockOnly = !filterInStockOnly;
+    const btn = byId("filter-stock-btn");
+    if (btn) {
+      btn.classList.toggle("active", filterInStockOnly);
+      btn.setAttribute("aria-pressed", String(filterInStockOnly));
+    }
+    applyAllFilters();
+  }
+
+  if (e.target.closest("#filter-reset-btn")) {
+    selectedCategory = "";
+    filterMinPrice = 0;
+    filterMaxPrice = Infinity;
+    filterInStockOnly = false;
+    if (byId("search-input")) byId("search-input").value = "";
+    if (byId("sort-select")) byId("sort-select").value = "featured";
+    if (byId("filter-price-range")) byId("filter-price-range").value = "10000";
+    if (byId("filter-price-val")) byId("filter-price-val").textContent = "Any";
+    document.querySelectorAll("[data-category]").forEach(b => b.classList.toggle("active", b.dataset.category === ""));
+    document.querySelectorAll("[data-price-band]").forEach(b => b.classList.toggle("active", b.dataset.priceBand === "all"));
+    byId("filter-stock-btn")?.classList.remove("active");
+    applyAllFilters();
+  }
+});
+
+byId("filter-price-range")?.addEventListener("input", e => {
+  const val = Number(e.target.value);
+  filterMinPrice = 0;
+  filterMaxPrice = val >= 10000 ? Infinity : val;
+  if (byId("filter-price-val")) byId("filter-price-val").textContent = val >= 10000 ? "Any" : money(val);
+  document.querySelectorAll("[data-price-band]").forEach(b => b.classList.toggle("active", val >= 10000 && b.dataset.priceBand === "all"));
+  applyAllFilters();
 });
 byId("toggle-admin-code-btn")?.addEventListener("click", () => {
   byId("admin-code-field")?.classList.toggle("hidden");
