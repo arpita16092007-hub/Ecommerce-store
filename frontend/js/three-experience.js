@@ -2035,18 +2035,23 @@
 
     let dragging = false;
     let px = 0;
-    let velY = 0.018;
+    let py = 0;
+    let velY = 0.024;
     canvas.addEventListener("pointerdown", (e) => {
       dragging = true;
       px = e.clientX;
+      py = e.clientY;
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", (e) => {
       if (!dragging) return;
       const dx = e.clientX - px;
+      const dy = e.clientY - py;
       px = e.clientX;
-      group.rotation.y += dx * 0.022;
-      velY = dx * 0.005;
+      py = e.clientY;
+      group.rotation.y += dx * 0.025;
+      group.rotation.x += dy * 0.02;
+      velY = dx * 0.006;
     });
     const stop = () => { dragging = false; };
     canvas.addEventListener("pointerup", stop);
@@ -2059,11 +2064,11 @@
       const t = clock.getElapsedTime();
       if (!dragging) {
         group.rotation.y += velY;
-        velY += (0.018 - velY) * 0.03;
+        velY += (0.024 - velY) * 0.03;
+        group.rotation.x += (Math.sin(t * 1.4) * 0.14 - group.rotation.x) * 0.04;
       }
-      group.rotation.x = Math.sin(t * 1.4) * 0.12;
-      outerRing.rotation.z = t * 0.6;
-      innerRing.rotation.z = -t * 0.45;
+      outerRing.rotation.z = t * 0.65;
+      innerRing.rotation.z = -t * 0.48;
       renderer.render(scene, camera);
     }
     loop();
