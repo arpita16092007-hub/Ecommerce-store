@@ -1,84 +1,48 @@
-# ARPIARES Ecommerce Frontend
+# ARPIARES Frontend & Local Setup Guide
 
-This is a plain HTML, CSS and JavaScript frontend designed to use the existing Express backend in `backend/`.
+The frontend is built with vanilla HTML5, CSS3, ES6+ JavaScript, and **Three.js (r160 WebGL)**, and is served directly by the Express backend on `http://localhost:5050`.
 
-## 1. Start the backend
-
-In VS Code Terminal 1:
+## 1. Start the Backend
 
 ```bash
 cd backend
+npm install
 npm run dev
 ```
 
-Your backend should be available at `http://localhost:5050`.
+Your storefront and API will be available at `http://localhost:5050` (and `GET /health` returns `{"status":"OK","database":"Connected"}`).
 
-## 2. Enable CORS in the backend (required for Live Server)
+## 2. Environment Variables (`backend/.env`)
 
-Your current `backend/server.js` does not show CORS middleware. Add this code immediately after `const app = express();` and before `app.use(express.json());`:
-
-```js
-app.use((req, res, next) => {
-    res.header("Access-Control-Allow-Origin", "http://127.0.0.1:5500");
-    res.header("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
-    res.header("Access-Control-Allow-Headers", "Content-Type, Authorization");
-
-    if (req.method === "OPTIONS") {
-        return res.sendStatus(204);
-    }
-
-    next();
-});
+```env
+PORT=5050
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_jwt_secret_key
+GEMINI_API_KEY=your_gemini_api_key
+ADMIN_SECRET_CODE=ARPIARES-ADMIN-2026
 ```
 
-If your Live Server opens `http://localhost:5500` instead, change the allowed origin to that exact origin. Do not use `*` for an authenticated production app. Restart the backend after saving `server.js`.
+## 3. API Configuration (`frontend/js/api.js`)
 
-## 3. Open the frontend
+`API_BASE` automatically uses `window.location.origin` when served by Express (on port `5050` or Render), and falls back to `:5050` if previewed on Live Server port `5500`.
 
-Open this `frontend` folder in VS Code. Install/use the free Live Server extension if you already have it, then right-click `index.html` and choose **Open with Live Server**.
+## 4. Core Backend Routes
 
-The frontend files are static and need no npm install or paid service.
+- `POST /api/auth/signup` — register customer account
+- `POST /api/auth/login` — email, password, optional `adminCode` (admins without the secret code are scoped to Customer mode)
+- `POST /api/auth/verify-admin-code` — unlock verified Admin access for a signed-in admin account
+- `GET /api/auth/profile` — fetch current user profile
+- `GET /api/products?limit=100` & `GET /api/products/:id` — product catalog & detail
+- `POST /api/products`, `PUT /api/products/:id`, `DELETE /api/products/:id` — verified Admin only
+- `GET /api/categories` & `POST /api/categories` — categories (POST verified Admin only)
+- `GET /api/cart`, `POST /api/cart/add`, `PUT /api/cart/item/:id`, `DELETE /api/cart/item/:id` — shopping bag
+- `POST /api/orders/checkout`, `GET /api/orders/my-orders`, `PUT /api/orders/:id/rate` — customer orders & ratings
+- `GET /api/orders`, `PUT /api/orders/:id/status` — verified Admin order fulfillment
+- `POST /api/support/chat`, `POST /api/support/feedback`, `GET/POST/DELETE /api/support/faq` — AI Care & reviews
 
-## 4. API configuration
+## 5. Quick Verification Checklist
 
-The base URL is in `js/api.js`:
-
-```js
-const API_BASE = "http://localhost:5050";
-```
-
-Change it only if your backend uses a different address or port.
-
-## 5. Existing backend routes used
-
-- `POST /api/auth/signup` — name, email, password
-- `POST /api/auth/login` — email, password; stores returned JWT in localStorage
-- `GET /api/auth/profile`
-- `GET /api/products?limit=100`
-- `GET /api/products/:id`
-- `GET /api/categories`
-- `POST /api/cart/add` — productId, quantity
-- `GET /api/cart`
-- `POST /api/orders/checkout` — deliveryAddress
-- `POST /api/products` and `DELETE /api/products/:id` — admin only
-- `POST /api/categories` — admin only
-
-## 6. Current backend limitations
-
-The provided backend code does not currently include:
-- Wishlist endpoints
-- Admin endpoint to list all orders
-- Admin endpoint to update an order's status
-- Customer list/statistics endpoints
-
-The wishlist icon is therefore only a notice, and the admin dashboard deliberately does not invent order/customer data. These can be implemented in the backend as a later task.
-
-## 7. Test sequence
-
-1. Confirm `GET http://localhost:5050/health` returns status OK.
-2. Open the frontend through Live Server (not by double-clicking the HTML file).
-3. Create a customer account and sign in.
-4. Confirm products and categories load.
-5. Add a product to the cart.
-6. Open the cart and place a test order with a test address.
-7. For admin testing, sign in with an account whose database role is `admin`.
+1. Confirm `GET http://localhost:5050/health` returns `status: "OK"`.
+2. Open `http://localhost:5050` on desktop or mobile and spin the **3D Welcome Crest**, **Hero 3D Pedestal**, **✦ 3D Showroom**, and **⚔️ ENTER 3D WAR REALM**.
+3. Test **ARPIARES Care AI** (draggable drawer) and **ArpiBot** (all 12 expressions reacting to chat).
+4. Test **Admin Secret Code**: sign in with an admin account *without* the code to verify Customer Mode stays active, then unlock with `ADMIN_SECRET_CODE` to access `admin.html`.
