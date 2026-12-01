@@ -11,7 +11,17 @@
   "use strict";
 
   const hasThree = () => typeof window.THREE !== "undefined";
+  const isMobileViewport = () => window.innerWidth <= 768;
+  const getSafeDPR = () => Math.min(window.devicePixelRatio || 1, isMobileViewport() ? 1.5 : 2);
   const textureCache = new Map();
+
+  function observeVisibility(el, onChange) {
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => onChange(entry.isIntersecting));
+    }, { threshold: 0.05 });
+    io.observe(el);
+  }
 
   function getStore() {
     return window.ARPIARES_STORE || null;
@@ -130,7 +140,7 @@
   let showroomOpen = false;
 
   function initAmbient3DBackdrop() {
-    if (!hasThree()) return;
+    if (!hasThree() || isMobileViewport()) return;
     if (document.getElementById("arp-3d-backdrop")) return;
 
     const canvas = document.createElement("canvas");
@@ -295,7 +305,7 @@
 
     const width = stageWrap.clientWidth || 360;
     const height = stageWrap.clientHeight || 320;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(getSafeDPR());
     renderer.setSize(width, height);
 
     const scene = new THREE.Scene();
@@ -441,10 +451,13 @@
       renderer.setSize(w, h);
     });
 
+    let heroVisible = true;
+    observeVisibility(stageWrap, (vis) => { heroVisible = vis; });
+
     const clock = new THREE.Clock();
     function animateHero() {
       requestAnimationFrame(animateHero);
-      if (document.hidden || showroomOpen) return;
+      if (document.hidden || showroomOpen || !heroVisible) return;
 
       const t = clock.getElapsedTime();
       if (!isDragging) {
@@ -2057,10 +2070,13 @@
     canvas.addEventListener("pointerup", stop);
     canvas.addEventListener("pointercancel", stop);
 
+    let aresVisible = true;
+    observeVisibility(canvas, (vis) => { aresVisible = vis; });
+
     const clock = new THREE.Clock();
     function loop() {
       requestAnimationFrame(loop);
-      if (document.hidden || showroomOpen) return;
+      if (document.hidden || showroomOpen || !aresVisible) return;
       const t = clock.getElapsedTime();
       if (!dragging) {
         group.rotation.y += velY;
